@@ -356,12 +356,27 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check tiktok-rv-original.apk.sha256
+          python3 - <<'PY' > "$RUNNER_TEMP/apk-info.md"
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk = Path("tiktok-rv-original.apk")
+          with ZipFile(apk) as archive:
+              abis = sorted({p.split("/")[1] for p in archive.namelist()
+                             if p.startswith("lib/") and p.endswith(".so") and p.count("/") == 2})
+          if not abis:
+              raise SystemExit("Missing native libraries in release APK")
+          print(f"**{apk.stat().st_size / 1024**2:.1f} MiB** · Android · {', '.join(abis)}")
+          PY
+          APK_INFO=$(cat "$RUNNER_TEMP/apk-info.md")
           TITLE="TikTok-RV ${TIKTOK_VERSION} (build $revision)"
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           APK_SHA256=$(cut -d' ' -f1 tiktok-rv-original.apk.sha256)
 
           cat > "$NOTES_FILE" <<EOF
           ## TikTok-RV ${TIKTOK_VERSION}
+
+          ${APK_INFO}
 
           > [!IMPORTANT]
           > **Unofficial build.** This APK is not the original TikTok APK and is not published, endorsed, or supported by TikTok Pte. Ltd. or ByteDance. It is a third-party patched compatibility build based on TikTok-RV/ReVanced patches.
@@ -371,15 +386,11 @@ jobs:
           ### TikTok ${TIKTOK_VERSION} — upstream changes
           ${UPSTREAM_CHANGELOG:-No detailed upstream changelog was supplied for this build.}
 
-          ### Changes in this fork
+          ### In this fork
 
-          - ReVanced settings now follow the app language, with Russian and English labels.
-          - About the mod shows the exact fork build. Tap Check for updates to compare it with the latest GitHub release. The check runs only when you ask.
-          - Copying or sharing plain text now removes known tracking parameters from TikTok URLs while keeping timestamps and other options.
+          This build updates the TikTok base and keeps the existing nine patches. ReVanced confirmed that all nine applied, including feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
 
-          ### Included patches
-
-          ReVanced confirmed all nine patches applied. These cover settings, feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in and link cleanup.
+          Open **ReVanced settings** under **Terms and policies**. The menu supports Russian and English. **About the mod** shows your build number. **Check for updates** contacts GitHub only when you tap it.
 
           ### Installation
           Release builds starting with v46.8.3-fixed.1 use the same signing key and should update normally. Very early test builds used disposable keys and must be uninstalled once before installing a release build.
