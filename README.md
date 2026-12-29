@@ -6,7 +6,9 @@
 
 > **Неофициальная сборка TikTok.** Это форк [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok и ByteDance не выпускают и не поддерживают эти APK.
 
-Форк собирает один APK для Android из модулей глобальной версии TikTok (`com.zhiliaoapp.musically`). Все релизы начиная с `v46.8.3-fixed.1` подписаны одним ключом.
+Форк собирает один APK для Android на основе глобальной версии TikTok (`com.zhiliaoapp.musically`). Все релизы начиная с `v46.8.3-fixed.1` подписаны одним ключом.
+
+Начиная с 48.4.2 (сборка 2) нужен **Android с поддержкой ARM64** (`arm64-v8a`). На устройствах с 32-битной системой APK не установится.
 
 ## Скачать и установить
 
@@ -65,7 +67,9 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 ## Сборка
 
-[GitHub Actions](.github/workflows/build-release.yml) загружает TikTok из Google Play через `gplaydl`. Если скачать его не удалось, сборка пробует APKPure через `apkeep`. Патчи компилируются из `revanced-patches`. Ключ подписи хранится в GitHub Actions Secrets.
+[GitHub Actions](.github/workflows/build-release.yml) загружает TikTok из Google Play через `gplaydl`. Если скачать его не удалось, сборка пробует APKPure через `apkeep`. Приоритет у модульной версии для ARM64. Если подходящего набора модулей нет, сборка берёт цельный APK. Перед подписанием она оставляет только библиотеки ARM64 и проверяет, что код и ресурсы сохранились. Для повторной сборки укажите `version=48.4.2` с нужным номером в первой строке `.github/release-trigger`, а ниже напишите изменения TikTok. Для новой версии оставьте только текст изменений.
+
+Патчи компилируются из `revanced-patches`. Ключ подписи хранится в GitHub Actions Secrets.
 
 Перед публикацией сборка проверяет результаты ReVanced, имя пакета, версию, наличие AndroidManifest.xml и сертификат подписи.
 
@@ -91,6 +95,8 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 This is an **unofficial TikTok build** and a fork of [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok and ByteDance do not publish or support these APKs.
 
 [Download the latest APK](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Release notes and checksum](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
+
+Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). The build prefers matching ARM64 splits and falls back to a single stock APK. Only ARM64 libraries ship in either case.
 
 The filename `tiktok-rv-original.apk` refers to the global TikTok package. The APK is patched. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
 

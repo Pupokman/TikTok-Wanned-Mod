@@ -29,6 +29,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       revision: ${{ steps.version.outputs.revision }}
       artifact: ${{ steps.version.outputs.artifact }}
+      parts: ${{ steps.version.outputs.parts }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -53,76 +54,36 @@ jobs:
           set -euo pipefail
 
           PACKAGE="com.zhiliaoapp.musically"
-          DOWNLOAD_DIR="$GITHUB_WORKSPACE/tiktok_original_dl"
-          mkdir -p "$DOWNLOAD_DIR"
-
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          export PATH="$HOME/.local/bin:$PATH"
-          uv tool install gplaydl
-
-          uv tool run gplaydl auth --arch arm64 || true
-          if ! uv tool run gplaydl download "$PACKAGE" -a arm64 --no-extras -o "$DOWNLOAD_DIR"; then
-            echo "gplaydl failed; falling back to APKPure via apkeep"
+          tools=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n1)
+          export PATH="$(dirname "$tools"):$HOME/.local/bin:$PATH"
+          requested=""
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            requested=$(sed -nE '1s/^version=([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' .github/release-trigger)
+          fi
+          play=$(mktemp -d)
+          if (curl -LsSf https://astral.sh/uv/install.sh | sh) &&
+             uv tool install gplaydl &&
+             uv tool run gplaydl auth --arch arm64 &&
+             uv tool run gplaydl download "$PACKAGE" -a arm64 --no-extras -o "$play" &&
+             python3 scripts/stock.py "$play" "$requested"; then
+            exit 0
           fi
 
-          if ! find "$DOWNLOAD_DIR" -maxdepth 1 -type f | grep -q .; then
-            wget -q https://github.com/EFForg/apkeep/releases/download/1.0.0/apkeep-x86_64-unknown-linux-gnu -O apkeep
-            chmod +x apkeep
-            ./apkeep -a "$PACKAGE" -d apk-pure "$DOWNLOAD_DIR"
+          echo "Trying APKPure for ARM64"
+          wget -q https://github.com/EFForg/apkeep/releases/download/1.0.0/apkeep-x86_64-unknown-linux-gnu -O apkeep
+          chmod +x apkeep
+          app="$PACKAGE"
+          if [[ -n "$requested" ]]; then app="$PACKAGE@$requested"; fi
+          pure=$(mktemp -d)
+          if ./apkeep -a "$app" -d apk-pure -o arch=arm64-v8a "$pure" &&
+             python3 scripts/stock.py "$pure" "$requested"; then
+            exit 0
           fi
 
-          shopt -s nullglob
-          archives=("$DOWNLOAD_DIR"/*.xapk "$DOWNLOAD_DIR"/*.apks)
-          for archive in "${archives[@]}"; do
-            extract_dir="$DOWNLOAD_DIR/extracted_$(basename "$archive")"
-            mkdir -p "$extract_dir"
-            unzip -q "$archive" -d "$extract_dir"
-            find "$extract_dir" -type f -name '*.apk' -exec cp -f {} "$DOWNLOAD_DIR"/ \;
-            rm -f "$archive"
-          done
-          shopt -u nullglob
-
-          echo "==> Downloaded APK files"
-          find "$DOWNLOAD_DIR" -maxdepth 1 -type f -name '*.apk' -printf '%f  %k KB\n' | sort
-
-          BASE_APK=""
-          if [ -f "$DOWNLOAD_DIR/$PACKAGE.apk" ]; then
-            BASE_APK="$DOWNLOAD_DIR/$PACKAGE.apk"
-          elif [ -f "$DOWNLOAD_DIR/base.apk" ]; then
-            BASE_APK="$DOWNLOAD_DIR/base.apk"
-          else
-            BASE_APK=$(find "$DOWNLOAD_DIR" -maxdepth 1 -type f -name '*.apk' \
-              ! -name '*-asset.apk' \
-              ! -name '*df_*.apk' \
-              ! -name 'config.*.apk' \
-              ! -name 'split_*.apk' \
-              -exec ls -S {} + 2>/dev/null | head -n 1 || true)
-          fi
-
-          if [ -z "$BASE_APK" ] || [ ! -f "$BASE_APK" ]; then
-            echo "ERROR: could not locate the real base APK"
-            exit 1
-          fi
-
-          AAPT=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n1)
-          BADGING=$($AAPT dump badging "$BASE_APK")
-          ACTUAL_PACKAGE=$(echo "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
-
-          if [ "$ACTUAL_PACKAGE" != "$PACKAGE" ]; then
-            echo "ERROR: selected APK has package '$ACTUAL_PACKAGE', expected '$PACKAGE'"
-            exit 1
-          fi
-
-          BASE_APK_NAME=$(basename "$BASE_APK")
-          VERSION_NAME=$(echo "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n1)
-
-          cp "$BASE_APK" "$GITHUB_WORKSPACE/raw-base-original.apk"
-          echo "BASE_APK_NAME=$BASE_APK_NAME" >> "$GITHUB_ENV"
-          echo "TIKTOK_VERSION=$VERSION_NAME" >> "$GITHUB_ENV"
-
-          echo "==> Selected base: $BASE_APK_NAME"
-          echo "==> TikTok version: $VERSION_NAME"
-          sed -n '1,3p' <<< "$BADGING"
+          echo "Trying the default APKPure package"
+          pure=$(mktemp -d)
+          ./apkeep -a "$PACKAGE" -d apk-pure "$pure"
+          python3 scripts/stock.py "$pure" "$requested"
 
       - name: Set the fork revision and test link cleanup and update checks
         id: version
@@ -138,6 +99,7 @@ jobs:
           done
           tag="v${TIKTOK_VERSION}-fixed.$revision"
           echo "Building $tag"
+          echo "parts=$STOCK_PARTS" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$TIKTOK_VERSION" >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
@@ -239,6 +201,15 @@ jobs:
             exit 1
           fi
 
+      - name: Keep only ARM64 libraries and align the APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp unsigned-merged-original.apk filtered.apk
+          python3 scripts/arm64.py filtered.apk --strip
+          align=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name zipalign | sort -V | tail -n1)
+          "$align" -P 16 -f 4 filtered.apk unsigned-arm64.apk
+
       - name: Restore persistent release signing key
         env:
           SIGNING_BUNDLE_B64: ${{ secrets.TIKTOK_RV_SIGNING_BUNDLE_B64 }}
@@ -280,7 +251,7 @@ jobs:
             --key-pass "pass:$KS_PASS" \
             --ks-key-alias "$KS_ALIAS" \
             --out tiktok-rv-original.apk \
-            unsigned-merged-original.apk
+            unsigned-arm64.apk
 
           "$APKSIGNER" verify --verbose --print-certs tiktok-rv-original.apk | tee signing-certificate.txt
           if ! tr '[:upper:]' '[:lower:]' < signing-certificate.txt | grep -q "$EXPECTED_CERT_SHA256"; then
@@ -293,6 +264,9 @@ jobs:
           sed -n '1,5p' <<< "$FINAL_BADGING"
           grep -Fq "package: name='com.zhiliaoapp.musically'" <<< "$FINAL_BADGING"
           grep -Fq "versionName='$TIKTOK_VERSION'" <<< "$FINAL_BADGING"
+          grep -Fq "versionCode='$STOCK_CODE'" <<< "$FINAL_BADGING"
+          "$(dirname "$APKSIGNER")/zipalign" -c -P 16 4 tiktok-rv-original.apk
+          python3 scripts/arm64.py unsigned-merged-original.apk tiktok-rv-original.apk
           unzip -l tiktok-rv-original.apk AndroidManifest.xml
           sha256sum tiktok-rv-original.apk | tee tiktok-rv-original.apk.sha256
 
@@ -314,6 +288,7 @@ jobs:
     uses: ./.github/workflows/check-launch.yml
     with:
       artifact: ${{ needs.build.outputs.artifact }}
+      tag: ${{ needs.build.outputs.tag }}
 
   publish:
     needs: [build, smoke]
@@ -335,7 +310,7 @@ jobs:
           set -euo pipefail
 
           if [ "${{ github.event_name }}" = "push" ] && [ -s ".github/release-trigger" ]; then
-            CHANGELOG=$(cat .github/release-trigger)
+            CHANGELOG=$(sed '1{/^version=/d;}' .github/release-trigger)
           else
             CHANGELOG="${DISPATCH_CHANGELOG:-No detailed upstream changelog was supplied for this build.}"
           fi
@@ -352,11 +327,13 @@ jobs:
           TIKTOK_VERSION: ${{ needs.build.outputs.version }}
           TAG: ${{ needs.build.outputs.tag }}
           revision: ${{ needs.build.outputs.revision }}
+          PARTS: ${{ needs.build.outputs.parts }}
         shell: bash
         run: |
           set -euo pipefail
           sha256sum --check tiktok-rv-original.apk.sha256
           python3 - <<'PY' > "$RUNNER_TEMP/apk-info.md"
+          import os
           from pathlib import Path
           from zipfile import ZipFile
 
@@ -364,12 +341,24 @@ jobs:
           with ZipFile(apk) as archive:
               abis = sorted({p.split("/")[1] for p in archive.namelist()
                              if p.startswith("lib/") and p.endswith(".so") and p.count("/") == 2})
-          if not abis:
-              raise SystemExit("Missing native libraries in release APK")
-          print(f"**{apk.stat().st_size / 1024**2:.1f} MiB** · Android · {', '.join(abis)}")
+          if abis != ["arm64-v8a"]:
+              raise SystemExit(f"Unexpected APK architectures: {abis}")
+          size = apk.stat().st_size / 1024**2
+          parts = int(os.environ["PARTS"])
+          print(f"**{size:.1f} MiB** · Android · ARM64 only (arm64-v8a)")
+          if os.environ["TAG"] == "v48.4.2-fixed.2":
+              first = 548563738 / 1024**2
+              print("\n### What changed since [build 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.1)\n")
+              print(f"The APK went from **{first:.1f} MiB to {size:.1f} MiB**, saving {first-size:.1f} MiB.")
+              print("Build 1 included both ARMv7 and ARM64 libraries. Build 2 drops 32-bit ARM support.")
+              if parts > 1:
+                  print(f"We merged {parts} stock APKs into one installer. Build 1 used a single universal APK.")
+              else:
+                  print("We couldn't get a matching set of split APKs for 48.4.2, so we kept the single stock APK as the base.")
+              print("\nAn Android 15 emulator installed build 2 over build 1 and launched TikTok. Both builds use TikTok 48.4.2, the same signing key and all nine patches. The Russian and English menus, update check and link cleanup are unchanged.")
           PY
           APK_INFO=$(cat "$RUNNER_TEMP/apk-info.md")
-          TITLE="TikTok-RV ${TIKTOK_VERSION} (build $revision)"
+          TITLE="TikTok-RV ${TIKTOK_VERSION} (build $revision) — ARM64"
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           APK_SHA256=$(cut -d' ' -f1 tiktok-rv-original.apk.sha256)
 
@@ -388,12 +377,12 @@ jobs:
 
           ### In this fork
 
-          This build updates the TikTok base and keeps the existing nine patches. ReVanced confirmed that all nine applied, including feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
+          ReVanced applied all nine patches for feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
 
           Open **ReVanced settings** under **Terms and policies**. The menu supports Russian and English. **About the mod** shows your build number. **Check for updates** contacts GitHub only when you tap it.
 
           ### Installation
-          Release builds starting with v46.8.3-fixed.1 use the same signing key and should update normally. Very early test builds used disposable keys and must be uninstalled once before installing a release build.
+          You need Android with ARM64 support. Release builds starting with v46.8.3-fixed.1 use the same signing key and should update normally. Very early test builds used disposable keys and must be uninstalled once before installing a release build.
 
           ### Verification
           GitHub Actions checked the patch results, package name, version, manifest and signing certificate. An Android 15 emulator installed the signed APK, launched it and checked that the process survived for 30 seconds with TikTok in the foreground at the end. Playback and sign-in are outside this test.
