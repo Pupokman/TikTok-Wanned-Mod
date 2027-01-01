@@ -13,9 +13,9 @@ public class ReVancedTikTokAboutPreference extends Preference {
     public ReVancedTikTokAboutPreference(Context context) {
         super(context);
         setTitle(text(context, "О моде", "About the mod"));
-        setSummary("TikTok-RV " + ForkRelease.TAG + "\n" + text(context,
-                "Неофициальный форк Pupokman на основе thelok1s/tiktok-rv. Открыть на GitHub.",
-                "Unofficial fork by Pupokman based on thelok1s/tiktok-rv. Open on GitHub."));
+        setSummary("TikTok Wanned Mod " + ForkRelease.TAG + "\n" + text(context,
+                "Неофициальная сборка на основе thelok1s/tiktok-rv. Открыть на GitHub.",
+                "Unofficial build based on thelok1s/tiktok-rv. Open on GitHub."));
     }
 
     @Override

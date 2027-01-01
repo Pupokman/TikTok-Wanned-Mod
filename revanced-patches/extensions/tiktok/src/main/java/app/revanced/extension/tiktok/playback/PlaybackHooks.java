@@ -63,10 +63,11 @@ public final class PlaybackHooks {
                 + (ru ? "\nСобытия буферизации — " : "\nBuffering events — ") + stalls
                 + (ru ? "\nОжидания декодера — " : "\nDecoder waits — ") + decoderWaits
                 + (ru ? "\nПовторные попытки — " : "\nRetry events — ") + retryEvents
-                + (ru ? "\nОшибки плеера — " : "\nPlayer errors — ") + errors;
+                + (ru ? "\nОшибки плеера — " : "\nPlayer errors — ") + errors + NetworkHooks.stats(ru);
     }
 
     public static synchronized void reset() {
+        NetworkHooks.reset();
         stalls = decoderWaits = retryEvents = errors = starts = 0;
         totalStartMs = 0;
         pending = null;

@@ -1,4 +1,4 @@
-name: Build TikTok-RV release
+name: Build TikTok Wanned Mod release
 
 on:
   workflow_dispatch:
@@ -115,9 +115,10 @@ jobs:
           sed -i "s/TAG = \"local\"/TAG = \"$tag\"/" "$release"
           grep -F "TAG = \"$tag\"" "$release"
           classes=$(mktemp -d)
-          javac -d "$classes" "$src/settings/SimProfile.java" "$src/playback/PlaybackPolicy.java" tests/{SimProfile,PlaybackPolicy}Test.java
+          javac -d "$classes" "$src/settings/SimProfile.java" "$src/playback/"{PlaybackPolicy,NetworkPolicy,MediaDns}.java tests/{SimProfile,PlaybackPolicy,NetworkPolicy}Test.java
           java -cp "$classes" app.revanced.extension.tiktok.settings.SimProfileTest
           java -cp "$classes" app.revanced.extension.tiktok.playback.PlaybackPolicyTest
+          java -cp "$classes" app.revanced.extension.tiktok.playback.NetworkPolicyTest
           javac -d "$classes" "$release" "$src/share/TikTokLinks.java" tests/{ForkRelease,TikTokLinks}Test.java
           java -cp "$classes" app.revanced.extension.tiktok.settings.preference.ForkReleaseTest
           java -cp "$classes" app.revanced.extension.tiktok.share.TikTokLinksTest
@@ -357,12 +358,18 @@ jobs:
           parts = int(os.environ["PARTS"])
           print(f"**{size:.1f} MiB** · Android · ARM64 only (arm64-v8a)")
           if "-beta." in os.environ["TAG"]:
-              print("\n### Beta changes since [48.4.2 build 2](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.2)\n")
-              print("**Belarus (A1) is the new default SIM region.** The first launch switches the old Latvian default to Belarus and keeps custom profiles and the on/off setting. Pick a country under **ReVanced settings → SIM region → Country** to fill in all three fields. Choose **Other country** for manual entry. Restart TikTok after changing countries. This does not change your IP address or account region.\n")
-              print("**Network and playback** adds a tenth, experimental patch. Two options start enabled. Feed preload tasks are capped at 384 KiB with one concurrent request where supported. A 5-second player buffer limit becomes 8 seconds. Fast swipes may take longer and data use can change.\n")
-              print("Optional switches allow one retry when the media loader sets a zero retry limit, enable adaptive bitrate for compatible DASH streams and disable QUIC in the Cronet setup path. Other transports may still use QUIC. Turn all five switches off and restart to use TikTok’s own values.\n")
-              print("Session statistics show time to first frame and counts of buffering, decoder waits, retries and errors. They stay in memory. No speed improvement has been measured on a mobile network.\n")
-              print("**Обновление беты.** По умолчанию выбрана Беларусь (A1). В меню «Регион SIM-карты → Страна» можно выбрать страну без ручного ввода кодов. В разделе «Сеть и воспроизведение» доступны пять переключателей и статистика плеера. Включены ограничение предзагрузки и увеличение буфера. Для возврата к штатным параметрам выключите все пять переключателей и перезапустите TikTok.")
+              print("\n### Что изменилось после [Beta 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.1)\n")
+              print("**TikTok Wanned Mod** — неофициальная сборка на основе проекта thelok1s/tiktok-rv. На телефоне приложение по-прежнему называется **TikTok**. Пакет и подпись прежние. Регион SIM по умолчанию — Беларусь (A1). Выбранная вручную страна сохраняется.\n")
+              print("Откройте **Настройки ReVanced → Сеть и воспроизведение**. Сразу после обновления действуют ваши настройки Beta 1. Новые функции включаются отдельно.\n")
+              print("- Для Wi-Fi и мобильной сети можно задать разные ограничения качества или выбрать максимальное доступное разрешение. Работает с роликами, у которых плеер видит несколько вариантов.")
+              print("- Можно выбрать DNS для части запросов видеозагрузчика. Выбранный сервис получит имена видеосерверов. При ошибке приложение вернётся к штатному DNS. Для NextDNS нужен ID профиля. После смены DNS перезапустите TikTok.")
+              print("- Если загрузчик передаёт достаточно данных, приложение может поднять запасную ссылку после двух ошибок сервера или при заметной разнице в скорости. Статистика хранится в памяти и сбрасывается при смене сети.")
+              print("- Появились отдельные настройки TTQUIC для загрузчика видео, очереди кадров JATO и частоты экрана в ленте. Частота кадров самого видео не меняется.")
+              print("- В статистике видны ответы и ошибки DoH, число замеров CDN и изменений списков ссылок и качества. При нуле замеров порядок ссылок остаётся прежним. Проверка обновлений в бете теперь учитывает новые бета-версии.\n")
+              print("**Как сравнить с Beta 1.** Сбросьте статистику и проверьте ленту на одной сети. Измените один параметр и повторите проверку. Чтобы вернуть прежнее поведение, выберите штатный DNS и автоматические режимы качества и экрана, выключите выбор сервера, JATO и отключение TTQUIC. Перезапустите приложение. Ускорение на реальной сети пока не измеряли.\n")
+              print("### Changes since Beta 1\n")
+              print("The launcher still shows **TikTok**. Belarus (A1) remains the default SIM profile. The tenth patch keeps Beta 1 settings and adds optional per-network quality limits, media DNS over HTTPS with fallback, and local video mirror ranking. The chosen DNS provider receives matching hostnames. NextDNS requires a profile ID. Only supported IPv4 media lookups use DoH. Some traffic uses other resolvers.\n")
+              print("You can test the TTQUIC loader switch, JATO feed queue and display refresh rate separately. Playback statistics count DNS answers, failures, usable CDN samples and changes to URL and quality lists. The beta update checker includes prereleases. No speedup has been measured on a real phone.")
           if os.environ["TAG"] == "v48.4.2-fixed.2":
               first = 548563738 / 1024**2
               print("\n### What changed since [build 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.1)\n")
@@ -375,24 +382,24 @@ jobs:
               print("\nAn Android 15 emulator installed build 2 over build 1 and launched TikTok. Both builds use TikTok 48.4.2, the same signing key and all nine patches. The Russian and English menus, update check and link cleanup are unchanged.")
           PY
           APK_INFO=$(cat "$RUNNER_TEMP/apk-info.md")
-          TITLE="TikTok-RV ${TIKTOK_VERSION} (build $revision) — ARM64"
+          TITLE="TikTok Wanned Mod ${TIKTOK_VERSION} (build $revision) — ARM64"
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           APK_SHA256=$(cut -d' ' -f1 tiktok-rv-original.apk.sha256)
 
           cat > "$NOTES_FILE" <<EOF
-          ## TikTok-RV ${TIKTOK_VERSION}
+          ## TikTok Wanned Mod ${TIKTOK_VERSION}
 
           ${APK_INFO}
 
           > [!IMPORTANT]
           > **Unofficial build.** This APK is not the original TikTok APK and is not published, endorsed, or supported by TikTok Pte. Ltd. or ByteDance. It is a third-party patched compatibility build based on TikTok-RV/ReVanced patches.
           >
-          > This repository is a fork of [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv), not the upstream project.
+          > TikTok Wanned Mod builds on [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv).
 
           ### TikTok ${TIKTOK_VERSION} — upstream changes
           ${UPSTREAM_CHANGELOG:-No detailed upstream changelog was supplied for this build.}
 
-          ### In this fork
+          ### Included patches
 
           ReVanced applied the nine standard patches for feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
 
@@ -416,7 +423,7 @@ jobs:
           flags=()
           if [[ "$TAG" == *-beta.* ]]; then
             flags+=(--prerelease --latest=false)
-            TITLE="TikTok-RV $TIKTOK_VERSION (build $revision, beta ${TAG##*.}) — ARM64"
+            TITLE="TikTok Wanned Mod $TIKTOK_VERSION (build $revision, beta ${TAG##*.}) — ARM64"
           fi
           gh release create "$TAG" "${flags[@]}" \
             tiktok-rv-original.apk \

@@ -60,17 +60,19 @@ public final class UpdatePreference extends Preference {
                     setEnabled(true);
                 });
             }
-        }, "TikTok-RV update check").start();
+        }, "TikTok Wanned Mod update check").start();
     }
 
     private static String latestTag() throws Exception {
-        URL url = new URL("https://api.github.com/repos/" + ForkRelease.REPO + "/releases/latest");
+        boolean beta = ForkRelease.TAG.contains("-beta.");
+        URL url = new URL("https://api.github.com/repos/" + ForkRelease.REPO
+                + (beta ? "/releases?per_page=10" : "/releases/latest"));
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         connection.setConnectTimeout(6000);
         connection.setReadTimeout(8000);
         connection.setInstanceFollowRedirects(false);
         connection.setUseCaches(false);
-        connection.setRequestProperty("User-Agent", "TikTok-RV");
+        connection.setRequestProperty("User-Agent", "TikTok Wanned Mod");
         connection.setRequestProperty("Accept", "application/vnd.github+json");
         try {
             if (connection.getResponseCode() != 200) throw new java.io.IOException("GitHub unavailable");
@@ -83,7 +85,20 @@ public final class UpdatePreference extends Preference {
                     if (body.length() + count > 512 * 1024) throw new java.io.IOException("Response too large");
                     body.append(buffer, 0, count);
                 }
-                return new JSONObject(body.toString()).getString("tag_name");
+                if (!beta) return new JSONObject(body.toString()).getString("tag_name");
+                org.json.JSONArray releases = new org.json.JSONArray(body.toString());
+                String latest = ForkRelease.TAG;
+                for (int i = 0; i < releases.length(); i++) {
+                    JSONObject release = releases.getJSONObject(i);
+                    if (release.optBoolean("draft")) continue;
+                    String tag = release.optString("tag_name");
+                    try {
+                        if (ForkRelease.newer(tag, latest)) latest = tag;
+                    } catch (IllegalArgumentException ignored) {
+                        // Unrelated and old tag formats.
+                    }
+                }
+                return latest;
             }
         } finally {
             connection.disconnect();

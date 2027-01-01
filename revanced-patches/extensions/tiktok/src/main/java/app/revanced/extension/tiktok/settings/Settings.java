@@ -49,4 +49,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting MEDIA_RETRY = new BooleanSetting("rv_media_retry", FALSE, true);
     public static final BooleanSetting DASH_ABR = new BooleanSetting("rv_dash_abr", FALSE, true);
     public static final BooleanSetting NO_CRONET_QUIC = new BooleanSetting("rv_no_cronet_quic", FALSE, true);
+
+    public static final BooleanSetting HOST_ORDER = new BooleanSetting("rv_host_order", FALSE, false);
+    public static final BooleanSetting MEDIA_QUIC_OFF = new BooleanSetting("rv_media_quic_off", FALSE, true);
+    public static final BooleanSetting FEED_QUEUE = new BooleanSetting("rv_feed_queue", FALSE, true);
+    public static final StringSetting WIFI_LIMIT = new StringSetting("rv_wifi_limit", "auto");
+    public static final StringSetting MOBILE_LIMIT = new StringSetting("rv_mobile_limit", "auto");
+    public static final StringSetting REFRESH = new StringSetting("rv_refresh", "auto");
+    public static final StringSetting VIDEO_DNS = new StringSetting("rv_video_dns", "system");
+    public static final StringSetting NEXT_ID = new StringSetting("rv_next_id", "");
 }
