@@ -1,0 +1,55 @@
+name: Check stock TikTok for ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/check-tiktok.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [GooglePlay, APKPure]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch stock package and verify version, signature and ABI
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n1)
+          export PATH="$(dirname "$tools"):$HOME/.local/bin:$PATH"
+          package=com.zhiliaoapp.musically
+          stock=$(mktemp -d)
+          if [[ "$SOURCE" == GooglePlay ]]; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            uv tool install gplaydl
+            uv tool run gplaydl auth --arch arm64
+            uv tool run gplaydl download "$package" -a arm64 --no-extras -o "$stock"
+          else
+            wget -q https://github.com/EFForg/apkeep/releases/download/1.0.0/apkeep-x86_64-unknown-linux-gnu -O apkeep
+            chmod +x apkeep
+            ./apkeep -a "$package" -d apk-pure -o arch=arm64-v8a "$stock"
+          fi
+          python3 - "$stock" <<'PY'
+          from pathlib import Path
+          import os, sys
+          from scripts.stock import inspect, unpack
+          folder = Path(sys.argv[1])
+          for archive in [*folder.glob("*.apks"), *folder.glob("*.xapk")]:
+              unpack(archive, folder)
+          _, version, code, parts = inspect(folder)
+          message = f"{os.environ['SOURCE']} verified TikTok {version} ({code}), ARM64, {parts} APK(s)"
+          print(message)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print(message, file=summary)
+          PY
