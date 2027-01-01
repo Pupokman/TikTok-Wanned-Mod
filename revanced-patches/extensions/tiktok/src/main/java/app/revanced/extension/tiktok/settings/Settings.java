@@ -57,5 +57,6 @@ public class Settings extends BaseSettings {
     public static final StringSetting MOBILE_LIMIT = new StringSetting("rv_mobile_limit", "auto");
     public static final StringSetting REFRESH = new StringSetting("rv_refresh", "auto");
     public static final StringSetting VIDEO_DNS = new StringSetting("rv_video_dns", "system");
-    public static final StringSetting NEXT_ID = new StringSetting("rv_next_id", "");
+    public static final StringSetting NEXT_ID = new StringSetting("rv_next_id", "",
+            () -> "nextdns".equals(VIDEO_DNS.get()));
 }

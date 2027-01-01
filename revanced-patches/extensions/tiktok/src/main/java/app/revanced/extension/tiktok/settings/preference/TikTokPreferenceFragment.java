@@ -2,6 +2,7 @@ package app.revanced.extension.tiktok.settings.preference;
 
 import static app.revanced.extension.tiktok.Utils.text;
 
+import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceScreen;
 
@@ -10,6 +11,7 @@ import androidx.annotation.NonNull;
 import app.revanced.extension.shared.Utils;
 import app.revanced.extension.shared.settings.Setting;
 import app.revanced.extension.shared.settings.preference.AbstractPreferenceFragment;
+import app.revanced.extension.tiktok.settings.Settings;
 import app.revanced.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
 import app.revanced.extension.tiktok.settings.preference.categories.ExtensionPreferenceCategory;
 import app.revanced.extension.tiktok.settings.preference.categories.FeedFilterPreferenceCategory;
@@ -32,6 +34,14 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         } else {
             super.syncSettingWithPreference(pref, setting, applySettingToPreference);
         }
+    }
+
+    @Override
+    protected void updateListPreferenceSummary(ListPreference pref, Setting<?> setting) {
+        // These two summaries use Android's %s placeholder and include instructions.
+        // Keep them intact when shared settings synchronize on open or after a change.
+        if (setting == Settings.VIDEO_DNS || setting == Settings.REFRESH) return;
+        super.updateListPreferenceSummary(pref, setting);
     }
 
     @Override

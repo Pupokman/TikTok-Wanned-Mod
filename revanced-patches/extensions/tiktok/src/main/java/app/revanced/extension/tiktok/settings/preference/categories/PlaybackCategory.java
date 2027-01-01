@@ -90,14 +90,15 @@ public final class PlaybackCategory extends ConditionalPreferenceCategory {
         InputTextPreference id = new InputTextPreference(c, text(c, "ID профиля NextDNS", "NextDNS profile ID"),
                 text(c, "6 символов из настроек NextDNS. Без ID используется штатный DNS.",
                         "Six characters from NextDNS settings. Without an ID, default DNS is used."), Settings.NEXT_ID);
-        id.setEnabled("nextdns".equals(Settings.VIDEO_DNS.get()));
         dns.setOnPreferenceChangeListener((p, v) -> {
-            id.setEnabled("nextdns".equals(v));
             NetworkHooks.reset();
             return true;
         });
         id.setOnPreferenceChangeListener((p, v) -> {
-            if (v.toString().trim().matches("(?i)([0-9a-f]{6})?")) return true;
+            if (v.toString().trim().matches("(?i)([0-9a-f]{6})?")) {
+                NetworkHooks.reset();
+                return true;
+            }
             android.widget.Toast.makeText(c, text(c, "Укажите 6 символов от 0 до 9 и от A до F",
                     "Enter six characters from 0–9 and A–F"), android.widget.Toast.LENGTH_SHORT).show();
             return false;
