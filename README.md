@@ -127,7 +127,7 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 Перед публикацией проверяются результаты ReVanced, название TikTok, имя пакета, версия, манифест и сертификат подписи. Также проверяется разрешение на чтение состояния сети. Для 48.4.2 сборка требует подтверждения, что добавлены оба входа в Wanned Menu из главной панели и профиля.
 
-Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Для сборки 3 эмулятор сначала устанавливает Beta 2. Если на первом экране доступна «Главная», отдельный тест удерживает её и проверяет шесть вкладок Wanned Menu и диалог фильтров. Вход и воспроизведение требуют отдельной проверки.
+Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Для сборки 3 эмулятор сначала устанавливает Beta 2. Отдельный [тест Wanned Menu на Android 15](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/53108178803) проверил короткое и долгое нажатия, шесть вкладок, диалог фильтров и вход из профиля. Экран знакомства TikTok закрыл нижнюю панель, поэтому тест вызвал код установленного APK на кнопках в отдельном тестовом окне. Проверка в реальной ленте, вход в аккаунт и воспроизведение остаются за пределами этого теста.
 
 В [истории релизов](https://github.com/Pupokman/TikTok-Wanned-Mod/releases) повторные сборки одной версии получают отдельные номера.
 
@@ -168,7 +168,7 @@ Long-press **Home** in the bottom bar to open **Wanned Menu**. Other entry point
 
 **Sanitize sharing links** removes known tracking parameters from plain-text TikTok links copied or shared through Android. It keeps timestamps and does not expand short links.
 
-Starting with 48.3.3, the build merges all split APKs before patching so ReVanced can find code in feature modules. Build 3 checks that all ten patches succeeded and verifies the package, version, manifest and signing certificate. Before publishing, an Android 15 emulator installs the signed APK, launches it, monitors its process for 30 seconds and checks that TikTok is in the foreground. This test does not cover playback or sign-in.
+Starting with 48.3.3, the build merges all split APKs before patching so ReVanced can find code in feature modules. Build 3 checks that all ten patches succeeded and verifies the package, version, manifest and signing certificate. Before publishing, an Android 15 emulator installs the signed APK, launches it, monitors its process for 30 seconds and checks that TikTok is in the foreground. The [menu UI test](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/53108178803) exercised the installed build’s menu on fixture views because onboarding hid the actual Home tab. It covered tap and long press, all six tabs, the filter dialog and the profile entry. Live feed interaction, playback and sign-in were outside this test.
 
 Release certificate SHA-256
 
