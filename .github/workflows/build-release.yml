@@ -123,6 +123,8 @@ jobs:
           javac -d "$classes" "$release" "$src/share/TikTokLinks.java" tests/{ForkRelease,TikTokLinks}Test.java
           java -cp "$classes" app.revanced.extension.tiktok.settings.preference.ForkReleaseTest
           java -cp "$classes" app.revanced.extension.tiktok.share.TikTokLinksTest
+          javac -d "$classes" "$src/feedfilter/FeedRules.java" tests/FeedRulesTest.java
+          java -cp "$classes" app.revanced.extension.tiktok.feedfilter.FeedRulesTest
 
       - name: Build ReVanced patches
         env:
@@ -192,8 +194,7 @@ jobs:
 
           patches=("Settings" "Feed filter" "Downloads" "SIM spoof"
                    "Remember clear display" "Show seekbar" "Playback speed" "Disable login requirement"
-                   "Sanitize sharing links")
-          if [[ "$FORK_TAG" == *-beta.* ]]; then patches+=("Playback tuning beta"); fi
+                   "Sanitize sharing links" "Playback tuning")
           args=()
           for patch in "${patches[@]}"; do
             args+=(-e "$patch")
@@ -208,6 +209,10 @@ jobs:
               exit 1
             fi
           done
+          if [[ "$TIKTOK_VERSION" == 48.4.2 ]]; then
+            grep -F "Wanned Menu Home long press installed" patch.log
+            grep -F "Wanned Menu profile shortcut installed" patch.log
+          fi
           if grep -E 'SEVERE: .*failed' patch.log; then
             echo "::error::ReVanced reported a patch failure"
             exit 1
@@ -278,9 +283,7 @@ jobs:
           grep -Fq "versionName='$TIKTOK_VERSION'" <<< "$FINAL_BADGING"
           grep -Fq "versionCode='$STOCK_CODE'" <<< "$FINAL_BADGING"
           grep -Fx "application-label:'TikTok'" <<< "$FINAL_BADGING"
-          if [[ "$FORK_TAG" == *-beta.* ]]; then
-            grep -F "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" <<< "$FINAL_BADGING"
-          fi
+          grep -F "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" <<< "$FINAL_BADGING"
           "$(dirname "$APKSIGNER")/zipalign" -c -P 16 4 TikTok-Wanned-Mod.apk
           python3 scripts/arm64.py unsigned-merged-original.apk TikTok-Wanned-Mod.apk
           unzip -l TikTok-Wanned-Mod.apk AndroidManifest.xml
@@ -363,19 +366,16 @@ jobs:
           parts = int(os.environ["PARTS"])
           print(f"**{size:.1f} MiB** · Android · ARM64 only (arm64-v8a)")
           repo = os.environ["GITHUB_REPOSITORY"]
-          if "-beta." in os.environ["TAG"]:
-              print(f"\n### Что изменилось после [Beta 1](https://github.com/{repo}/releases/tag/v48.4.2-fixed.3-beta.1)\n")
-              print("**TikTok Wanned Mod** — неофициальная сборка на основе проекта thelok1s/tiktok-rv. На телефоне приложение по-прежнему называется **TikTok**. Пакет и подпись прежние. Регион SIM по умолчанию — Беларусь (A1). Выбранная вручную страна сохраняется.\n")
-              print("Откройте **Настройки ReVanced → Сеть и воспроизведение**. Сразу после обновления действуют ваши настройки Beta 1. Новые функции включаются отдельно.\n")
-              print("- Для Wi-Fi и мобильной сети можно задать разные ограничения качества или выбрать максимальное доступное разрешение. Работает с роликами, у которых плеер видит несколько вариантов.")
-              print("- Можно выбрать DNS для части запросов видеозагрузчика. Выбранный сервис получит имена видеосерверов. При ошибке приложение вернётся к штатному DNS. Для NextDNS нужен ID профиля. После смены DNS перезапустите TikTok.")
-              print("- Если загрузчик передаёт достаточно данных, приложение может поднять запасную ссылку после двух ошибок сервера или при заметной разнице в скорости. Статистика хранится в памяти и сбрасывается при смене сети.")
-              print("- Появились отдельные настройки TTQUIC для загрузчика видео, очереди кадров JATO и частоты экрана в ленте. Частота кадров самого видео не меняется.")
-              print("- В статистике видны ответы и ошибки DoH, число замеров CDN и изменений списков ссылок и качества. При нуле замеров порядок ссылок остаётся прежним. Проверка обновлений в бете теперь учитывает новые бета-версии.\n")
-              print("**Как сравнить с Beta 1.** Сбросьте статистику и проверьте ленту на одной сети. Измените один параметр и повторите проверку. Чтобы вернуть прежнее поведение, выберите штатный DNS и автоматические режимы качества и экрана, выключите выбор сервера, JATO и отключение TTQUIC. Перезапустите приложение. Ускорение на реальной сети пока не измеряли.\n")
-              print("### Changes since Beta 1\n")
-              print("The launcher still shows **TikTok**. Belarus (A1) remains the default SIM profile. The tenth patch keeps Beta 1 settings and adds optional per-network quality limits, media DNS over HTTPS with fallback, and local video mirror ranking. The chosen DNS provider receives matching hostnames. NextDNS requires a profile ID. Only supported IPv4 media lookups use DoH. Some traffic uses other resolvers.\n")
-              print("You can test the TTQUIC loader switch, JATO feed queue and display refresh rate separately. Playback statistics count DNS answers, failures, usable CDN samples and changes to URL and quality lists. The beta update checker includes prereleases. No speedup has been measured on a real phone.")
+          if os.environ["TAG"] == "v48.4.2-fixed.3":
+              print("\n### Что нового в сборке 3\n")
+              print("Удерживайте **«Главная»** на нижней панели TikTok, чтобы открыть **Wanned Menu**. Можно также зайти через **Профиль → ☰ → Wanned Menu** или **Настройки и конфиденциальность → Условия и политики → Wanned Menu**. На телефоне приложение по-прежнему называется **TikTok**.\n")
+              print("- **Лента → Мои фильтры**. Скрывайте посты по тексту, #тегу или точному @имени. Можно ограничить длину и возраст видео, задать диапазоны просмотров и лайков. Правила работают на телефоне и изначально выключены. Они применяются к новым загрузкам рекомендаций. Подписки подключаются отдельно.")
+              print("- **Плеер**. Выберите скорость от 0,5× до 2×, чистый экран, качество для Wi-Fi и мобильной сети, частоту экрана и параметры буфера.")
+              print("- **Сеть**. Настройки DNS для видео, выбора видеосервера и QUIC из Beta 2 доступны в стабильной версии. Выбранный DNS получает имена видеосерверов. По умолчанию используется штатный DNS.")
+              print("- **Файлы**. Загрузки и очистка ссылок. **SIM**. Выбор страны и оператора. **О моде**. Номер сборки и проверка обновлений.\n")
+              print("Скачайте **TikTok-Wanned-Mod.apk** и установите поверх предыдущей версии. Установку поверх Beta 2 и запуск проверили на эмуляторе Android 15.\n")
+              print("### Build 3\n")
+              print("Long-press **Home** in TikTok’s bottom bar or open **Profile → ☰ → Wanned Menu**. Six tabs replace the long settings list. Local filters match captions, hashtags, exact handles, duration, age, views and likes. They are off by default and only affect newly loaded posts. Following is opt-in. Player includes speed and Clear Display. Beta 2 media DNS, quality and network controls are now in stable. The default resolver is unchanged. An optional DNS provider receives video hostnames.")
           if os.environ["TAG"] == "v48.4.2-fixed.2":
               first = 548563738 / 1024**2
               print(f"\n### What changed since [build 1](https://github.com/{repo}/releases/tag/v48.4.2-fixed.1)\n")
@@ -407,9 +407,9 @@ jobs:
 
           ### Included patches
 
-          ReVanced applied the nine standard patches for feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
+          The ten patches cover Wanned Menu, feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, link cleanup and playback tuning.
 
-          Open **ReVanced settings** under **Terms and policies**. The menu supports Russian and English. **About the mod** shows your build number. **Check for updates** contacts GitHub only when you tap it.
+          The alternate entry is **Settings and privacy → Terms and policies → Wanned Menu**. The menu supports Russian and English. **About the mod** shows your build number. **Check for updates** contacts GitHub only when you tap it.
 
           ### Installation
           You need Android with ARM64 support. Release builds starting with v46.8.3-fixed.1 use the same signing key and should update normally. Very early test builds used disposable keys and must be uninstalled once before installing a release build.
@@ -430,6 +430,8 @@ jobs:
           if [[ "$TAG" == *-beta.* ]]; then
             flags+=(--prerelease --latest=false)
             TITLE="TikTok Wanned Mod $TIKTOK_VERSION (build $revision, beta ${TAG##*.}) — ARM64"
+          else
+            flags+=(--latest)
           fi
           gh release create "$TAG" "${flags[@]}" \
             TikTok-Wanned-Mod.apk \

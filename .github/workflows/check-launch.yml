@@ -46,13 +46,13 @@ jobs:
           fi
           sha256sum --check "$apk.sha256"
           echo "TEST_APK=$apk" >> "$GITHUB_ENV"
-      - name: Get Beta 1 for the beta upgrade test
-        if: startsWith(inputs.tag, 'v48.4.2-fixed.3-beta.')
+      - name: Get Beta 2 for the stable upgrade test
+        if: inputs.tag == 'v48.4.2-fixed.3'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v48.4.2-fixed.3-beta.1 --pattern tiktok-rv-original.apk --output previous.apk
-          echo '382eeba9788236ca277a1d3dfdf6bd5788cd72d792667564b3e9139572e93b47  previous.apk' | sha256sum -c -
+          gh release download v48.4.2-fixed.3-beta.2 --pattern tiktok-rv-original.apk --output previous.apk
+          echo '4ff073c459e73d51cd6b866d2e6499ed17abe6d9bac741ef0152d62c1a1dc21b  previous.apk' | sha256sum -c -
       - name: Allow the runner to use KVM
         run: sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
       - name: Install and launch the signed APK
@@ -67,3 +67,4 @@ jobs:
           script: |
             if [ -f previous.apk ]; then adb install previous.apk && adb shell pm path com.zhiliaoapp.musically; fi
             bash scripts/check-launch.sh "$TEST_APK"
+            if [ -f previous.apk ]; then python3 tests/check_wanned_menu.py || { adb logcat -b crash -d | tail -80; exit 1; }; fi

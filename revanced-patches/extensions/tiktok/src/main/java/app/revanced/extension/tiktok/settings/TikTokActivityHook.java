@@ -1,10 +1,15 @@
 package app.revanced.extension.tiktok.settings;
 
-import static app.revanced.extension.tiktok.Utils.text;
+import static app.revanced.extension.tiktok.settings.preference.TikTokPreferenceFragment.dp;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.preference.PreferenceFragment;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -29,9 +34,67 @@ public class TikTokActivityHook {
      */
     private static final int EXPOSE_ITEM_FLAGS = 0xFFFFF0;
 
+    private static final String MENU_EXTRA = "wanned_menu";
+
+    public static void attachHome(View home) {
+        if (home == null) return;
+        // Bind after the navigation bar has attached TikTok's click listeners.
+        home.post(() -> {
+            View target = home;
+            if (!home.isClickable() && home.getParent() instanceof View parent
+                    && parent.isClickable() && parent.getWidth() <= home.getWidth() * 2) {
+                target = parent;
+            }
+            target.setOnLongClickListener(v -> {
+                startSettingsActivity();
+                return true;
+            });
+        });
+    }
+
+    public static void attachMenu(View view) {
+        if (!(view instanceof RelativeLayout root)) return;
+        // TikTok 48.4.2 rebuilds the contents of its scroll view asynchronously.
+        // Anchor a sibling between the search bar and that list so rebinds cannot erase it.
+        root.post(() -> {
+            try {
+                View list = root.findViewById(0x7f0a64ca);
+                if (list == null || list.getParent() != root
+                        || !(list.getLayoutParams() instanceof RelativeLayout.LayoutParams params)
+                        || params.getRule(RelativeLayout.BELOW) != 0x7f0a4e02
+                        || root.findViewById(0x7f0a4e02) == null) return;
+                Context c = root.getContext();
+                TextView entry = new TextView(c);
+                entry.setId(View.generateViewId());
+                entry.setText("Wanned Menu    ›");
+                entry.setContentDescription("Wanned Menu");
+                entry.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+                entry.setTypeface(Typeface.DEFAULT_BOLD);
+                entry.setTextSize(16);
+                entry.setTextColor(0xff73f2dc);
+                int inset = dp(c, 16);
+                entry.setPaddingRelative(inset, dp(c, 10), inset, dp(c, 10));
+                entry.setMinHeight(dp(c, 48));
+                GradientDrawable shape = new GradientDrawable();
+                shape.setCornerRadius(dp(c, 14));
+                shape.setColor(0xff15262a);
+                entry.setBackground(shape);
+                entry.setOnClickListener(v -> startSettingsActivity());
+                RelativeLayout.LayoutParams row = new RelativeLayout.LayoutParams(-1, -2);
+                row.addRule(RelativeLayout.BELOW, params.getRule(RelativeLayout.BELOW));
+                row.setMargins(inset, dp(c, 6), inset, dp(c, 6));
+                root.addView(entry, root.indexOfChild(list), row);
+                params.addRule(RelativeLayout.BELOW, entry.getId());
+                list.setLayoutParams(params);
+            } catch (RuntimeException ex) {
+                Logger.printException(() -> "Profile shortcut unavailable", ex);
+            }
+        });
+    }
+
     /**
      * Builds a TikTok settings entry ("ExposeItem" wrapped in an "EventUnit") that opens the
-     * ReVanced settings when tapped, and returns it so the Settings patch can add it to a
+     * Wanned Menu when tapped, and returns it so the Settings patch can add it to a
      * settings page's unit list.
      *
      * <p>The ExposeItem constructor is heavily version-specific. On older TikToks it was
@@ -74,7 +137,7 @@ public class TikTokActivityHook {
             for (int i = 0; i < params.length; i++) {
                 args[i] = defaultValue(params[i]);
             }
-            args[0] = text(Utils.getContext(), "Настройки ReVanced", "ReVanced settings");
+            args[0] = "Wanned Menu";
             // The icon is a reference type built via its no-arg constructor (as in the native
             // code). Guard against a primitive icon param so we leave its zero default in place
             // rather than overwriting it with null (which would fail to unbox).
@@ -126,7 +189,7 @@ public class TikTokActivityHook {
      */
     public static boolean initialize(AdPersonalizationActivity base) {
         Bundle extras = base.getIntent().getExtras();
-        if (extras != null && !extras.getBoolean("revanced", false)) return false;
+        if (extras == null || !extras.getBoolean(MENU_EXTRA, false)) return false;
 
         SettingsStatus.load();
 
@@ -137,18 +200,21 @@ public class TikTokActivityHook {
         linearLayout.setTransitionGroup(true);
         // Solid dark background so the dark-mode text colours (see TikTokPreferenceFragment) are
         // always readable, regardless of the host activity's theme.
-        linearLayout.setBackgroundColor(0xFF121212);
+        linearLayout.setBackgroundColor(0xff101217);
 
         FrameLayout fragment = new FrameLayout(base);
         fragment.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
-        int fragmentId = View.generateViewId();
+        int fragmentId = 0x00a77ed1; // Stable container across activity recreation.
         fragment.setId(fragmentId);
 
         linearLayout.addView(fragment);
         base.setContentView(linearLayout);
 
-        PreferenceFragment preferenceFragment = new TikTokPreferenceFragment();
-        base.getFragmentManager().beginTransaction().replace(fragmentId, preferenceFragment).commit();
+        base.setTitle("Wanned Menu");
+        if (base.getFragmentManager().findFragmentById(fragmentId) == null) {
+            PreferenceFragment preferenceFragment = new TikTokPreferenceFragment();
+            base.getFragmentManager().beginTransaction().replace(fragmentId, preferenceFragment).commit();
+        }
 
         return true;
     }
@@ -158,7 +224,7 @@ public class TikTokActivityHook {
         if (appContext != null) {
             Intent intent = new Intent(appContext, AdPersonalizationActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.putExtra("revanced", true);
+            intent.putExtra(MENU_EXTRA, true);
             appContext.startActivity(intent);
         } else {
             Logger.printDebug(() -> "Utils.getContext() return null");

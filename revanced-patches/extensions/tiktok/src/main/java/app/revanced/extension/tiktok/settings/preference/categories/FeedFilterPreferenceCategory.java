@@ -7,6 +7,7 @@ import android.preference.PreferenceScreen;
 import app.revanced.extension.tiktok.settings.Settings;
 import app.revanced.extension.tiktok.settings.SettingsStatus;
 import app.revanced.extension.tiktok.settings.preference.TogglePreference;
+import app.revanced.extension.tiktok.settings.preference.FeedRulesPreference;
 
 @SuppressWarnings("deprecation")
 public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory {
@@ -22,6 +23,7 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
 
     @Override
     public void addPreferences(Context context) {
+        addPreference(new FeedRulesPreference(context));
         addPreference(new TogglePreference(
                 context,
                 text(context, "Убирать рекламу", "Remove feed ads"), text(context, "Скрывает рекламные ролики в ленте.", "Remove ads from feed."),

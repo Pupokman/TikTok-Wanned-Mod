@@ -2,6 +2,13 @@ package com.ss.android.ugc.aweme.feed.model;
 
 //Dummy class
 public class Aweme {
+    public String getDesc() { throw new UnsupportedOperationException("Stub"); }
+    public long getCreateTime() { throw new UnsupportedOperationException("Stub"); }
+    public Video getVideo() { throw new UnsupportedOperationException("Stub"); }
+    public com.ss.android.ugc.aweme.profile.model.User getAuthor() {
+        throw new UnsupportedOperationException("Stub");
+    }
+
     public boolean isAd() {
         throw new UnsupportedOperationException("Stub");
     }

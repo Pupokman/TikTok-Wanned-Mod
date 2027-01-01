@@ -1,21 +1,25 @@
 package app.revanced.patches.tiktok.misc.settings
 
 import app.revanced.patcher.extensions.*
+import app.revanced.patcher.firstMethod
 import app.revanced.patcher.immutableClassDef
 import app.revanced.patcher.patch.bytecodePatch
 import app.revanced.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.revanced.util.addInstructionsAtControlFlowLabel
 import app.revanced.util.getReference
 import app.revanced.util.indexOfFirstInstruction
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR =
     "Lapp/revanced/extension/tiktok/settings/TikTokActivityHook;"
 
 val settingsPatch = bytecodePatch(
     name = "Settings",
-    description = "Adds ReVanced settings to TikTok.",
+    description = "Adds Wanned Menu on Home long press, in the profile menu and in settings.",
 ) {
     dependsOn(sharedExtensionPatch)
 
@@ -25,6 +29,55 @@ val settingsPatch = bytecodePatch(
     )
 
     apply {
+        // Resolve the Home-only icon factory from the protocol. Other tabs share its
+        // superclass, so changing the common View class would hijack every long press.
+        val home = classDefs.firstOrNull {
+            it.type == "Lcom/ss/android/ugc/aweme/homepage/ui/view/tab/bottom/hometab/HomeTabProtocol;"
+        }
+        if (home != null) {
+            val factoryType = home.methods.firstNotNullOfOrNull { method ->
+                if (method.parameterTypes.isNotEmpty() || method.name == "<init>") null
+                else method.implementation?.instructions?.firstOrNull {
+                    it.opcode == Opcode.NEW_INSTANCE &&
+                        it.getReference<TypeReference>()?.type != method.returnType
+                }?.getReference<TypeReference>()?.type
+            }
+            val factory = classDefs.firstOrNull { it.type == factoryType }
+            val create = factory?.methods?.singleOrNull { method ->
+                method.returnType == "Landroid/view/View;" && method.parameterTypes.size == 2 &&
+                    method.implementation?.instructions?.any {
+                        it.getReference<MethodReference>()?.name == "setSelected"
+                    } == true
+            }
+            if (factory != null && create != null) {
+                factory.firstMethod(create).apply {
+                    val exit = instructions.withIndex().single { it.value.opcode == Opcode.RETURN_OBJECT }
+                    val view = (exit.value as OneRegisterInstruction).registerA
+                    addInstructionsAtControlFlowLabel(
+                        exit.index,
+                        "invoke-static/range {v$view .. v$view}, $EXTENSION_CLASS_DESCRIPTOR->attachHome(Landroid/view/View;)V",
+                    )
+                }
+                println("Wanned Menu Home long press installed")
+            }
+        }
+
+        // Keep the settings entry as a fallback for other versions / profile layouts.
+        val profile = classDefs.firstOrNull {
+            it.type == "Lcom/ss/android/ugc/profile/business/profile/menu/ProfilePageMenuFragment;"
+        }
+        val onView = profile?.methods?.firstOrNull {
+            it.name == "onViewCreated" && it.returnType == "V" &&
+                it.parameterTypes.joinToString("") == "Landroid/view/View;Landroid/os/Bundle;"
+        }
+        if (profile != null && onView != null) {
+            profile.firstMethod(onView).addInstruction(
+                0,
+                "invoke-static/range {p1 .. p1}, $EXTENSION_CLASS_DESCRIPTOR->attachMenu(Landroid/view/View;)V",
+            )
+            println("Wanned Menu profile shortcut installed")
+        }
+
         val initializeSettingsMethodDescriptor =
             "$EXTENSION_CLASS_DESCRIPTOR->initialize(" +
                 "Lcom/bytedance/ies/ugc/aweme/commercialize/compliance/personalization/AdPersonalizationActivity;" +
@@ -42,7 +95,7 @@ val settingsPatch = bytecodePatch(
         val settingsButtonClass = settingsEntryMethod.immutableClassDef.type.toClassName()
         val settingsButtonInfoClass = settingsEntryInfoMethod.immutableClassDef.type.toClassName()
 
-        // Create a settings entry for 'revanced settings' and add it to the settings page as the
+        // Create a settings entry for Wanned Menu and add it to the settings page as the
         // FIRST item, so it is immediately visible when the page opens.
         //
         // On TikTok 45.5.x the settings UI no longer exposes a `headerUnit` field. Instead each
@@ -51,7 +104,7 @@ val settingsPatch = bytecodePatch(
         // followed by `manager.add(unit)` (a one-arg `void` call), and finishing with a no-arg
         // `void` commit. We derive these obfuscated members from the bytecode itself (so we never
         // hardcode the rename-churned names), then inject one get-manager + add pair for the
-        // ReVanced entry right before the FIRST get-manager — making it the first unit added.
+        // Wanned Menu entry right before the FIRST get-manager — making it the first unit added.
         addSettingsEntryMethod.apply {
             val pageClass = definingClass
 

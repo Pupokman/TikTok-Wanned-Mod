@@ -3,6 +3,7 @@ package app.revanced.extension.tiktok.settings.preference.categories;
 import static app.revanced.extension.tiktok.Utils.text;
 
 import android.content.Context;
+import app.revanced.extension.shared.settings.BaseSettings;
 import android.preference.PreferenceScreen;
 import app.revanced.extension.tiktok.settings.Settings;
 import app.revanced.extension.tiktok.settings.SettingsStatus;
@@ -13,7 +14,7 @@ import app.revanced.extension.tiktok.settings.preference.TogglePreference;
 public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
     public DownloadsPreferenceCategory(Context context, PreferenceScreen screen) {
         super(context, screen);
-        setTitle(text(context, "Загрузки", "Downloads"));
+        setTitle(text(context, "Загрузки и ссылки", "Downloads and links"));
     }
 
     @Override
@@ -32,6 +33,11 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                 context,
                 text(context, "Убирать водяной знак", "Remove watermark"), "",
                 Settings.DOWNLOAD_WATERMARK
+        ));
+        addPreference(new TogglePreference(context,
+                text(context, "Очищать ссылки TikTok", "Sanitize sharing links"),
+                text(context, "Удаляет метки отслеживания при копировании и отправке ссылок.", "Remove tracking parameters from shared links."),
+                BaseSettings.SANITIZE_SHARING_LINKS
         ));
     }
 }

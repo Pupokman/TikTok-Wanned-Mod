@@ -43,7 +43,7 @@ private fun MutableMethod.wrapReturns(hook: String) {
 }
 
 val playbackTuningPatch = bytecodePatch(
-    name = "Playback tuning beta",
+    name = "Playback tuning",
     description = "Adds optional feed preloading, player and network controls with session counters.",
     use = false,
 ) {
