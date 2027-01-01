@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/check-launch.sh']
+    paths: ['scripts/check-launch.sh', 'tests/check_wanned_menu.py']
 
 permissions:
   contents: read
@@ -67,4 +67,3 @@ jobs:
           script: |
             if [ -f previous.apk ]; then adb install previous.apk && adb shell pm path com.zhiliaoapp.musically; fi
             bash scripts/check-launch.sh "$TEST_APK"
-            if [ -f previous.apk ]; then python3 tests/check_wanned_menu.py || { adb logcat -b crash -d | tail -80; exit 1; }; fi

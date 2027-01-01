@@ -18,21 +18,45 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 Рядом с новым APK публикуются контрольная сумма `TikTok-Wanned-Mod.apk.sha256` и отчёт о подписи `TikTok-Wanned-Mod.txt`.
 
-**Переход со старого адреса GitHub.** В Beta 1 и старых стабильных сборках кнопка проверки обновлений может сообщать об ошибке после переименования репозитория. Скачайте Beta 2 по ссылке ниже и установите поверх старой версии. С Beta 2 приложение ищет обновления по постоянному ID проекта.
+**Переход со старого адреса GitHub.** В Beta 1 и старых стабильных сборках кнопка проверки обновлений может сообщать об ошибке после переименования репозитория. Скачайте сборку 3 и установите поверх старой версии. С Beta 2 приложение ищет обновления по постоянному ID проекта.
 
 Если установлен TikTok из Google Play или ранняя тестовая сборка с другой подписью, Android не примет обновление поверх неё. Сохраните важные черновики перед удалением приложения.
 
-## 48.4.2 Beta 2
+## 48.4.2 · Сборка 3
 
-[Скачать Beta 2 для ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Описание и SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3-beta.2)
+[Скачать TikTok-Wanned-Mod.apk для ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3/TikTok-Wanned-Mod.apk) · [Описание и SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3) · [Проверка на Android 15](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/53105891297)
 
-В разделе **О моде** проверьте номер сборки `v48.4.2-fixed.3-beta.2`. Если поверх Beta 1 установить Beta 2, выбранные параметры сохранятся. Проверка обновлений внутри беты учитывает предварительные релизы. [Тест на Android 15](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/53100079317) проверил установку поверх Beta 1 и запуск приложения.
+Эту сборку можно установить поверх Beta 2. Номер версии в разделе **О моде** — `v48.4.2-fixed.3`. Стабильная версия предлагает только стабильные обновления.
 
-В разделе **Регион SIM-карты → Страна** по умолчанию выбрана Беларусь (A1). При выборе оператора из списка коды заполнятся автоматически. Для ручного ввода выберите «Другая страна». Перезапустите приложение. Настройка SIM не меняет IP-адрес или страну аккаунта.
+### Wanned Menu
+
+Удерживайте **«Главная»** на нижней панели TikTok. Обычное нажатие работает как раньше. В меню также можно попасть через **Профиль → ☰ → Wanned Menu**. Если у вас другой вид профиля, откройте **Настройки и конфиденциальность → Условия и политики → Wanned Menu**.
+
+| Вкладка | Что внутри |
+| --- | --- |
+| Лента | Мои фильтры, реклама, эфиры, истории, фото и TikTok Shop |
+| Плеер | Скорость 0,5×–2×, чистый экран, качество видео, буфер, частота экрана и статистика |
+| Сеть | DNS для видео, запасной видеосервер, Cronet и TTQUIC |
+| Файлы | Папка загрузок, водяной знак и очистка ссылок |
+| SIM | Страна и оператор |
+| О моде | Версия, ссылка на проект и проверка обновлений |
+
+### Лента → Мои фильтры
+
+Правила выключены, пока вы их не зададите. Они работают на телефоне и влияют на новые загрузки рекомендаций. Для подписок поставьте отдельную галочку. Уже загруженные ролики могут остаться в ленте.
+
+- Введите `розыгрыш, #спойлер, @example`, чтобы скрыть публикации с такими фрагментами подписи и ролики автора с точным именем `example`. Регистр не важен. Каждое условие можно написать с новой строки.
+- Укажите максимальную длину в секундах и возраст публикации в днях. Например, 60 и 7 оставят ролики до минуты за последнюю неделю. Ограничение по длине не применяется к фотографиям.
+- Для просмотров и лайков укажите минимум, максимум или обе границы. Пустое поле или 0 снимает ограничение. Если данных нет, соответствующее условие пропускается.
+- Если лента опустела, ослабьте условия или нажмите **Сброс** в «Моих фильтрах». Остальные настройки сохранятся.
+
+### Регион
+
+В разделе **SIM → Страна** по умолчанию выбрана Беларусь (A1). При выборе оператора из списка коды заполнятся автоматически. Для ручного ввода выберите «Другая страна». Перезапустите приложение. Настройка SIM не меняет IP-адрес или страну аккаунта.
 
 ### Сеть и воспроизведение
 
-При первой установке включены ограничение предзагрузки и увеличенный буфер из Beta 1. Новые параметры по умолчанию сохраняют штатное поведение.
+При первой установке включены ограничение предзагрузки и увеличенный буфер. После обновления с Beta 2 сохраняются выбранные настройки.
 
 | Настройка | Что меняется |
 | --- | --- |
@@ -49,11 +73,7 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 Запасная ссылка может стать первой после двух ошибок 408 или 5xx. Для сравнения по скорости нужны три замера на каждом сервере и преимущество более чем в 1,6 раза. При нуле замеров CDN порядок не меняется. Через три минуты без данных оценка устаревает. Статистика серверов хранится в памяти и сбрасывается при смене сети.
 
-## Где искать настройки
-
-Откройте **Профиль → ☰ → Настройки и конфиденциальность → Условия и политики → Настройки ReVanced**. При русской локали меню открывается на русском, в остальных случаях на английском.
-
-### О приложении и другие настройки
+### Обновления и ссылки
 
 - **О моде** показывает точный номер сборки и открывает страницу проекта на GitHub.
 - **Проверить обновления** запрашивает последний релиз с GitHub только по нажатию. Если доступна новая версия или новая сборка той же версии, нажмите на появившийся номер, чтобы открыть релиз. Установка остаётся ручной.
@@ -67,7 +87,8 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Патчи
 
-- меню ReVanced в настройках TikTok
+- Wanned Menu на русском и английском языках
+- настройки плеера и сети
 - фильтрация рекламы в ленте и автопропуск части рекламных вставок
 - отключение обязательного экрана входа
 - скачивание видео и удаление водяного знака там, где это позволяет текущая серверная логика TikTok
@@ -75,7 +96,7 @@ TikTok Wanned Mod собирает один APK для Android на основе
 - показ полосы прокрутки видео
 - очистка текстовых ссылок TikTok при копировании и отправке
 - запоминание Clear Display
-- подмена SIM-региона, в стабильной 48.4.2 (сборка 2) по умолчанию выбрана Латвия, в бете — Беларусь.
+- подмена SIM-региона с профилем Беларусь (A1) по умолчанию.
 
 ## Вход в аккаунт
 
@@ -104,9 +125,9 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 Для беты укажите `channel=beta` второй строкой. Номер следующей сборки определяется по Git-тегам. Бета публикуется отдельно и сохраняет прежнюю ссылку на стабильный выпуск.
 
-Перед публикацией проверяются результаты ReVanced, название TikTok, имя пакета, версия, манифест и сертификат подписи. Для беты дополнительно проверяется разрешение на чтение состояния сети.
+Перед публикацией проверяются результаты ReVanced, название TikTok, имя пакета, версия, манифест и сертификат подписи. Также проверяется разрешение на чтение состояния сети. Для 48.4.2 сборка требует подтверждения, что добавлены оба входа в Wanned Menu из главной панели и профиля.
 
-Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Вход, воспроизведение и работу функций внутри приложения этот тест не проверяет.
+Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Для сборки 3 эмулятор сначала устанавливает Beta 2. Если на первом экране доступна «Главная», отдельный тест удерживает её и проверяет шесть вкладок Wanned Menu и диалог фильтров. Вход и воспроизведение требуют отдельной проверки.
 
 В [истории релизов](https://github.com/Pupokman/TikTok-Wanned-Mod/releases) повторные сборки одной версии получают отдельные номера.
 
@@ -131,21 +152,23 @@ This is an **unofficial TikTok build** based on [thelok1s/tiktok-rv](https://git
 
 Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). The build prefers matching ARM64 splits and falls back to a single stock APK. Only ARM64 libraries ship in either case.
 
-After the repository rename, Beta 1 and older stable builds may fail to check for updates. Install Beta 2 manually over the previous release. Beta 2 looks up releases by repository ID.
+After the repository rename, Beta 1 and older stable builds may fail to check for updates. Install build 3 over the previous version. Since Beta 2 the update checker uses the repository ID.
 
 Under **Assets**, download `TikTok-Wanned-Mod.apk`. The checksum is `TikTok-Wanned-Mod.apk.sha256` and the signing report is `TikTok-Wanned-Mod.txt`. Releases through 48.4.2 Beta 2 use the older filename `tiktok-rv-original.apk`. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
 
-[Download Beta 2 for ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Release notes and SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3-beta.2)
+[Download TikTok-Wanned-Mod.apk · 48.4.2 build 3](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3/TikTok-Wanned-Mod.apk) · [Release notes and SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3)
 
-The beta defaults to Belarus (A1). Choose a country under **SIM region → Country**. **Network and playback** includes preload and buffer limits, optional retries, DASH and Cronet controls and in-memory statistics. Beta 2 adds optional media DNS over HTTPS, local video server ranking, quality limits for Wi-Fi and mobile data, TTQUIC, JATO and display refresh controls. The launcher name stays TikTok. The selected DNS service sees the matching video hostnames. Use the default resolver to keep normal DNS behavior.
+Long-press **Home** in the bottom bar to open **Wanned Menu**. Other entry points are **Profile → ☰ → Wanned Menu** and **Settings and privacy → Terms and policies → Wanned Menu**. Russian locales get Russian labels. Other locales use English.
 
-Open **Profile → ☰ → Settings and privacy → Terms and policies → ReVanced settings**. Russian locales get Russian labels. Other locales use English.
-
-Under **Miscellaneous**, tap **About the mod** for the build tag and project link. **Check for updates** queries GitHub on demand and compares the TikTok version and build number. Tap a newer tag to view the release. Installation is manual.
+- **Feed → My filters** can hide caption substrings, #tags and exact @handles. Enter one per line or separate them with commas. Set maximum duration in seconds, age in days and ranges for views and likes. Zero or blank means no limit. Filters run locally on newly loaded recommendations. Following is opt-in. Reset only clears custom filters.
+- **Player** includes speed, Clear Display, quality limits for Wi-Fi and mobile data, buffer, preloading, DASH, refresh rate and playback statistics.
+- **Network** includes optional media DNS over HTTPS, local server ranking, Cronet and TTQUIC. The selected DNS service sees the matching video hostnames. Use the default resolver to keep normal DNS behavior.
+- **Files** contains downloads and link cleanup. **SIM → Country** defaults to Belarus (A1).
+- **About** shows the build number and project link. **Check for updates** queries GitHub on demand. Tap a newer tag to view the release. Installation is manual.
 
 **Sanitize sharing links** removes known tracking parameters from plain-text TikTok links copied or shared through Android. It keeps timestamps and does not expand short links.
 
-Starting with 48.3.3, the build merges all split APKs before patching so ReVanced can find code in feature modules. Starting with build 2, it checks that all nine patches succeeded and verifies the package, version, manifest and signing certificate. Before publishing, an Android 15 emulator installs the signed APK, launches it, monitors its process for 30 seconds and checks that TikTok is in the foreground. This test does not cover playback or sign-in.
+Starting with 48.3.3, the build merges all split APKs before patching so ReVanced can find code in feature modules. Build 3 checks that all ten patches succeeded and verifies the package, version, manifest and signing certificate. Before publishing, an Android 15 emulator installs the signed APK, launches it, monitors its process for 30 seconds and checks that TikTok is in the foreground. This test does not cover playback or sign-in.
 
 Release certificate SHA-256
 

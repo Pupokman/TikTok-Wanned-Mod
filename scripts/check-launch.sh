@@ -76,3 +76,8 @@ echo "TikTok kept the same process for 30 seconds and is in the foreground."
 # Keep the full dump out of the log and do not gate releases on a noisy metric.
 echo "First-launch memory, main process only (KiB)"
 adb shell dumpsys meminfo "$pid" | grep -E 'Java Heap:|Native Heap:|Graphics:|TOTAL PSS:|TOTAL RSS:|TOTAL SWAP PSS:' || echo "Memory sample unavailable"
+
+# Run the same menu checks for the release candidate and a clean install of Latest.
+if [[ "${apk##*/}" == "TikTok-Wanned-Mod.apk" ]]; then
+  python3 tests/check_wanned_menu.py
+fi

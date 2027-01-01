@@ -22,18 +22,58 @@ def snapshot():
         return []
 
 
+def locate(nodes, labels, bottom=False):
+    for n in nodes:
+        values = [n.get("text", ""), n.get("content-desc", "").split(",")[0].strip()]
+        if not any(label in values for label in labels):
+            continue
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", n.get("bounds")))
+        if x1 >= x2 or y1 >= y2 or x1 < 0 or y1 < 0 or (bottom and y1 < height * 0.75):
+            continue
+        return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
 def find(labels, tries=3, bottom=False):
     for _ in range(tries):
         time.sleep(1)
+        point = locate(snapshot(), labels, bottom)
+        if point:
+            return point
+    return None
+
+
+def find_home():
+    # A clean install can show optional interest selection or a swipe tutorial.
+    # Only dismiss named optional screens. Stop on terms, consent or login.
+    for _ in range(6):
+        time.sleep(2)
         nodes = snapshot()
-        for n in nodes:
-            values = [n.get("text", ""), n.get("content-desc", "").split(",")[0].strip()]
-            if not any(label in values for label in labels):
+        if not nodes:
+            continue
+        labels = [n.get("text") or n.get("content-desc", "") for n in nodes]
+        visible = " ".join(labels).lower()
+        if any(word in visible for word in ("terms of", "by continuing", "by tapping", "consent",
+                                            "i agree", "соглашаетесь", "принимаю условия")):
+            print("First-run agreement shown, stopping UI navigation.")
+            return None
+        home = locate(nodes, ("Home", "Главная"), bottom=True)
+        controls = ("Skip", "Skip for now", "Not now", "Maybe later", "Пропустить", "Не сейчас")
+        if not home and any(t in visible for t in ("swipe up", "watching videos", "start watching", "проведите вверх")):
+            controls += ("Start watching", "Начать просмотр")
+        for control in controls:
+            point = locate(nodes, (control,))
+            if point:
+                print("Dismiss optional first-run screen with", control)
+                adb("shell", "input", "tap", *point)
+                break
+        else:
+            if home:
+                return home
+            if "swipe up" in visible or "проведите вверх" in visible:
+                adb("shell", "input", "swipe", width // 2, height * 2 // 3, width // 2, height // 3, 350)
                 continue
-            x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", n.get("bounds")))
-            if x1 >= x2 or y1 >= y2 or x1 < 0 or y1 < 0 or (bottom and y1 < height * 0.75):
-                continue
-            return (x1 + x2) // 2, (y1 + y2) // 2
+            print("No recognized first-run controls. Visible nodes", len(nodes))
     return None
 
 
@@ -46,20 +86,16 @@ def require(*labels):
 
 assert adb("shell", "getprop", "ro.kernel.qemu").strip() == "1" or adb(
     "shell", "getprop", "ro.boot.qemu").strip() == "1"
-height = int(re.findall(r"\d+x(\d+)", adb("shell", "wm", "size"))[-1])
+width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
 pid = adb("shell", "pidof", "-s", PACKAGE).strip()
-if "NewUserJourneyActivity" in adb("shell", "dumpsys", "activity", "top").split("ACTIVITY ")[-1][:240]:
-    # Do not consent to terms, sign in or grant permissions during the test.
-    print(adb("shell", "am", "start", "-W", "-n", PACKAGE + "/com.ss.android.ugc.aweme.main.MainActivity")[:400])
-    time.sleep(5)
-home = find(("Home", "Главная"), bottom=True)
+home = find_home()
 if home:
     adb("shell", "input", "swipe", *home, *home, 1000)
     require("Wanned Menu")
     print("Long press on Home opened Wanned Menu")
     adb("shell", "input", "tap", *require("My filters", "Мои фильтры"))
     require("Save", "Сохранить", "SAVE", "СОХРАНИТЬ")
-    adb("shell", "input", "keyevent", "BACK")
+    adb("shell", "input", "tap", *require("Cancel", "CANCEL", "Отмена", "ОТМЕНА"))
     for tabs, expected in [
         (("Player", "Плеер"), ("Playback speed", "Скорость воспроизведения")),
         (("Network", "Сеть"), ("Video DNS", "DNS для видео")),
