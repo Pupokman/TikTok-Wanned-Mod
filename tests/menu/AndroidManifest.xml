@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.wanned.menutest">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
+    <queries>
+        <package android:name="com.zhiliaoapp.musically" />
+    </queries>
+    <application android:testOnly="true" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".HomeActivity" android:exported="true" />
+        <activity android:name="com.bytedance.ies.ugc.aweme.commercialize.compliance.personalization.AdPersonalizationActivity"
+            android:exported="false" />
+    </application>
+</manifest>

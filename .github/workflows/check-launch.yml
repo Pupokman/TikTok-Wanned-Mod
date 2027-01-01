@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/check-launch.sh', 'tests/check_wanned_menu.py']
+    paths: ['scripts/check-launch.sh', 'tests/check_wanned_menu.py', 'tests/menu/**']
 
 permissions:
   contents: read

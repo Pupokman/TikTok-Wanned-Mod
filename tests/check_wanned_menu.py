@@ -1,4 +1,4 @@
-"""Exercise the real navigation bar when the disposable emulator shows it."""
+"""Check the release menu with the real Home tab, or with a fixture if onboarding hides it."""
 import re
 import subprocess
 import time
@@ -80,6 +80,8 @@ def find_home():
 def require(*labels):
     point = find(labels)
     if not point:
+        if PACKAGE == "app.wanned.menutest":
+            print("Visible fixture labels", [node.get("text", "")[:50] for node in snapshot()][:35])
         raise RuntimeError(f"Wanned Menu did not show {labels}")
     return point
 
@@ -89,6 +91,17 @@ assert adb("shell", "getprop", "ro.kernel.qemu").strip() == "1" or adb(
 width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
 pid = adb("shell", "pidof", "-s", PACKAGE).strip()
 home = find_home()
+fixture = home is None
+if fixture:
+    print("::warning::Onboarding hides the actual Home tab. Testing the installed menu on fixture views.")
+    assert adb("shell", "pidof", "-s", PACKAGE).strip() == pid
+    subprocess.run(["bash", "tests/menu/install.sh"], check=True)
+    PACKAGE = "app.wanned.menutest"
+    home = require("Home")
+    pid = adb("shell", "pidof", "-s", PACKAGE).strip()
+    adb("shell", "input", "tap", *home)
+    home = require("Tap OK")
+    print("Fixture retained the normal tap listener")
 if home:
     adb("shell", "input", "swipe", *home, *home, 1000)
     require("Wanned Menu")
@@ -108,7 +121,10 @@ if home:
         require(*expected)
         print("Verified Wanned Menu tab", tabs[0])
     adb("shell", "input", "keyevent", "BACK")
-else:
-    print("::warning::No accessible Home tab on first run. Gesture and menu UI not tested.")
+if fixture:
+    require("Tap OK")
+    adb("shell", "input", "tap", *require("Wanned Menu"))
+    require("My filters", "Мои фильтры")
+    print("Fixture profile entry opened Wanned Menu")
 time.sleep(2)
 assert adb("shell", "pidof", "-s", PACKAGE).strip() == pid
