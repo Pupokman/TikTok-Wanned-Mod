@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.preference.PreferenceFragment;
@@ -52,17 +53,33 @@ public class TikTokActivityHook {
         });
     }
 
+    private static View findProfileList(RelativeLayout root) {
+        // A full-height scroll container with one vertical list, below the horizontal search bar.
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View child = root.getChildAt(i);
+            if (!(child instanceof ViewGroup group) || group.getChildCount() != 1
+                    || !(group.getChildAt(0) instanceof LinearLayout content)
+                    || content.getOrientation() != LinearLayout.VERTICAL
+                    || !(child.getLayoutParams() instanceof RelativeLayout.LayoutParams params)
+                    || params.height != ViewGroup.LayoutParams.MATCH_PARENT) continue;
+            int anchor = params.getRules()[RelativeLayout.BELOW];
+            if (anchor > 0 && root.findViewById(anchor) instanceof LinearLayout header
+                    && header.getParent() == root && header.getOrientation() == LinearLayout.HORIZONTAL) {
+                return child;
+            }
+        }
+        return null;
+    }
+
     public static void attachMenu(View view) {
         if (!(view instanceof RelativeLayout root)) return;
         // TikTok 48.4.2 rebuilds the contents of its scroll view asynchronously.
         // Anchor a sibling between the search bar and that list so rebinds cannot erase it.
         root.post(() -> {
             try {
-                View list = root.findViewById(0x7f0a64ca);
-                if (list == null || list.getParent() != root
-                        || !(list.getLayoutParams() instanceof RelativeLayout.LayoutParams params)
-                        || params.getRule(RelativeLayout.BELOW) != 0x7f0a4e02
-                        || root.findViewById(0x7f0a4e02) == null) return;
+                View list = findProfileList(root);
+                if (list == null) return;
+                RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) list.getLayoutParams();
                 Context c = root.getContext();
                 TextView entry = new TextView(c);
                 entry.setId(View.generateViewId());
@@ -81,7 +98,7 @@ public class TikTokActivityHook {
                 entry.setBackground(shape);
                 entry.setOnClickListener(v -> startSettingsActivity());
                 RelativeLayout.LayoutParams row = new RelativeLayout.LayoutParams(-1, -2);
-                row.addRule(RelativeLayout.BELOW, params.getRule(RelativeLayout.BELOW));
+                row.addRule(RelativeLayout.BELOW, params.getRules()[RelativeLayout.BELOW]);
                 row.setMargins(inset, dp(c, 6), inset, dp(c, 6));
                 root.addView(entry, root.indexOfChild(list), row);
                 params.addRule(RelativeLayout.BELOW, entry.getId());
@@ -204,16 +221,18 @@ public class TikTokActivityHook {
 
         FrameLayout fragment = new FrameLayout(base);
         fragment.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
-        int fragmentId = 0x00a77ed1; // Stable container across activity recreation.
+        String tag = "wanned_settings";
+        android.app.Fragment restored = base.getFragmentManager().findFragmentByTag(tag);
+        int fragmentId = restored == null ? View.generateViewId() : restored.getId();
         fragment.setId(fragmentId);
 
         linearLayout.addView(fragment);
         base.setContentView(linearLayout);
 
         base.setTitle("Wanned Menu");
-        if (base.getFragmentManager().findFragmentById(fragmentId) == null) {
+        if (restored == null) {
             PreferenceFragment preferenceFragment = new TikTokPreferenceFragment();
-            base.getFragmentManager().beginTransaction().replace(fragmentId, preferenceFragment).commit();
+            base.getFragmentManager().beginTransaction().replace(fragmentId, preferenceFragment, tag).commit();
         }
 
         return true;

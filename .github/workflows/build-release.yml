@@ -135,7 +135,10 @@ jobs:
           set -euo pipefail
           cd revanced-patches
           chmod +x gradlew
-          ./gradlew build -x test
+          ./gradlew build -x test || {
+            find extensions/tiktok/build -name 'lint-results-*.txt' -exec head -n 160 {} \;
+            exit 1
+          }
 
       - name: Download ReVanced CLI and APKEditor
         env:

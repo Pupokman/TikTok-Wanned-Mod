@@ -77,7 +77,9 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         new DownloadsPreferenceCategory(context, screen(text(context, "Файлы", "Files")));
         new SimSpoofPreferenceCategory(context, screen("SIM"));
         new ExtensionPreferenceCategory(context, screen(text(context, "О моде", "About")));
-        pages.removeIf(page -> page.getPreferenceCount() == 0);
+        for (int i = pages.size() - 1; i >= 0; i--) {
+            if (pages.get(i).getPreferenceCount() == 0) pages.remove(i);
+        }
         setPreferenceScreen(pages.get(0));
     }
 
