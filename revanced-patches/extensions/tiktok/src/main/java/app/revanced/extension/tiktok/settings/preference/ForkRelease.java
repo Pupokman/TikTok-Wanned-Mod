@@ -4,7 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class ForkRelease {
-    static final String REPO = "Pupokman/tiktok-rv_testing";
+    static final String REPO = "Pupokman/TikTok-Wanned-Mod";
     // A release built on GitHub can still find its project after a repository rename.
     static final String REPO_ID = "local";
     static final String URL = "https://github.com/" + REPO;

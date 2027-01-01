@@ -1,8 +1,8 @@
 # TikTok Wanned Mod
 
-[![Release build](https://img.shields.io/github/actions/workflow/status/Pupokman/tiktok-rv_testing/build-release.yml?branch=main&label=release%20build)](https://github.com/Pupokman/tiktok-rv_testing/actions/workflows/build-release.yml)
-[![Latest release](https://img.shields.io/github/v/release/Pupokman/tiktok-rv_testing)](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Pupokman/tiktok-rv_testing/total)](https://github.com/Pupokman/tiktok-rv_testing/releases)
+[![Release build](https://img.shields.io/github/actions/workflow/status/Pupokman/TikTok-Wanned-Mod/build-release.yml?branch=main&label=release%20build)](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/workflows/build-release.yml)
+[![Latest release](https://img.shields.io/github/v/release/Pupokman/TikTok-Wanned-Mod)](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Pupokman/TikTok-Wanned-Mod/total)](https://github.com/Pupokman/TikTok-Wanned-Mod/releases)
 
 > **Неофициальная сборка TikTok.** Проект основан на [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok и ByteDance не выпускают и не поддерживают эти APK.
 
@@ -12,17 +12,19 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Скачать и установить
 
-[Скачать стабильную версию APK](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Описание и контрольная сумма](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
+[Скачать стабильную версию APK](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest/download/tiktok-rv-original.apk) · [Описание и контрольная сумма](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
 
 Установите `tiktok-rv-original.apk` поверх предыдущей сборки. Имя файла оставили прежним для совместимости со ссылками на обновления. На телефоне приложение называется **TikTok**.
+
+**Переход со старого адреса GitHub.** В Beta 1 и старых стабильных сборках кнопка проверки обновлений может сообщать об ошибке после переименования репозитория. Скачайте Beta 2 по ссылке ниже и установите поверх старой версии. С Beta 2 приложение ищет обновления по постоянному ID проекта.
 
 Если установлен TikTok из Google Play или ранняя тестовая сборка с другой подписью, Android не примет обновление поверх неё. Сохраните важные черновики перед удалением приложения.
 
 ## 48.4.2 Beta 2
 
-[Скачать Beta 2 для ARM64](https://github.com/Pupokman/tiktok-rv_testing/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Описание и SHA-256](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.2)
+[Скачать Beta 2 для ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Описание и SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3-beta.2)
 
-В разделе **О моде** проверьте номер сборки `v48.4.2-fixed.3-beta.2`. Если поверх Beta 1 установить Beta 2, выбранные параметры сохранятся. Проверка обновлений внутри беты учитывает предварительные релизы. [Тест на Android 15](https://github.com/Pupokman/tiktok-rv_testing/actions/runs/53100079317) проверил установку поверх Beta 1 и запуск приложения.
+В разделе **О моде** проверьте номер сборки `v48.4.2-fixed.3-beta.2`. Если поверх Beta 1 установить Beta 2, выбранные параметры сохранятся. Проверка обновлений внутри беты учитывает предварительные релизы. [Тест на Android 15](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/53100079317) проверил установку поверх Beta 1 и запуск приложения.
 
 В разделе **Регион SIM-карты → Страна** по умолчанию выбрана Беларусь (A1). При выборе оператора из списка коды заполнятся автоматически. Для ручного ввода выберите «Другая страна». Перезапустите приложение. Настройка SIM не меняет IP-адрес или страну аккаунта.
 
@@ -57,9 +59,9 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Как применяются патчи
 
-Часть кода ленты и настроек TikTok может находиться в отдельных модулях, например `df_a_dex.apk`. Раньше сборка применяла патчи только к базовому APK. В [сборке 47.7.3](https://github.com/Pupokman/tiktok-rv_testing/actions/runs/43562065149) ReVanced записал APK, хотя не смог применить патчи настроек, фильтра ленты, скорости воспроизведения и Clear Display.
+Часть кода ленты и настроек TikTok может находиться в отдельных модулях, например `df_a_dex.apk`. Раньше сборка применяла патчи только к базовому APK. В [сборке 47.7.3](https://github.com/Pupokman/TikTok-Wanned-Mod/actions/runs/43562065149) ReVanced записал APK, хотя не смог применить патчи настроек, фильтра ленты, скорости воспроизведения и Clear Display.
 
-Начиная с [48.3.3](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.3.3-fixed.1) APKEditor сначала объединяет базовый APK со всеми модулями. Затем ReVanced применяет патчи к полному APK. В [48.3.3 (сборка 2)](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.3.3-fixed.2) добавлен девятый патч для очистки ссылок. Если ReVanced не подтвердит применение каждого патча, сборка остановится до подписания.
+Начиная с [48.3.3](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.3.3-fixed.1) APKEditor сначала объединяет базовый APK со всеми модулями. Затем ReVanced применяет патчи к полному APK. В [48.3.3 (сборка 2)](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.3.3-fixed.2) добавлен девятый патч для очистки ссылок. Если ReVanced не подтвердит применение каждого патча, сборка остановится до подписания.
 
 ## Патчи
 
@@ -104,7 +106,7 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Вход, воспроизведение и работу функций внутри приложения этот тест не проверяет.
 
-В [истории релизов](https://github.com/Pupokman/tiktok-rv_testing/releases) повторные сборки одной версии получают отдельные номера.
+В [истории релизов](https://github.com/Pupokman/TikTok-Wanned-Mod/releases) повторные сборки одной версии получают отдельные номера.
 
 ## Upstream и лицензия
 
@@ -123,13 +125,15 @@ TikTok Wanned Mod основан на [thelok1s/tiktok-rv](https://github.com/th
 
 This is an **unofficial TikTok build** based on [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok and ByteDance do not publish or support these APKs.
 
-[Download the latest APK](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Release notes and checksum](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
+[Download the latest APK](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest/download/tiktok-rv-original.apk) · [Release notes and checksum](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
 
 Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). The build prefers matching ARM64 splits and falls back to a single stock APK. Only ARM64 libraries ship in either case.
 
+After the repository rename, Beta 1 and older stable builds may fail to check for updates. Install Beta 2 manually over the previous release. Beta 2 looks up releases by repository ID.
+
 The filename `tiktok-rv-original.apk` refers to the global TikTok package. The APK is patched. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
 
-[Download Beta 2 for ARM64](https://github.com/Pupokman/tiktok-rv_testing/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Release notes and SHA-256](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.2)
+[Download Beta 2 for ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Release notes and SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3-beta.2)
 
 The beta defaults to Belarus (A1). Choose a country under **SIM region → Country**. **Network and playback** includes preload and buffer limits, optional retries, DASH and Cronet controls and in-memory statistics. Beta 2 adds optional media DNS over HTTPS, local video server ranking, quality limits for Wi-Fi and mobile data, TTQUIC, JATO and display refresh controls. The launcher name stays TikTok. The selected DNS service sees the matching video hostnames. Use the default resolver to keep normal DNS behavior.
 
