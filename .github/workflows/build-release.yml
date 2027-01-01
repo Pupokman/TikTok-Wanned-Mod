@@ -276,6 +276,10 @@ jobs:
           grep -Fq "package: name='com.zhiliaoapp.musically'" <<< "$FINAL_BADGING"
           grep -Fq "versionName='$TIKTOK_VERSION'" <<< "$FINAL_BADGING"
           grep -Fq "versionCode='$STOCK_CODE'" <<< "$FINAL_BADGING"
+          grep -Fx "application-label:'TikTok'" <<< "$FINAL_BADGING"
+          if [[ "$FORK_TAG" == *-beta.* ]]; then
+            grep -F "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" <<< "$FINAL_BADGING"
+          fi
           "$(dirname "$APKSIGNER")/zipalign" -c -P 16 4 tiktok-rv-original.apk
           python3 scripts/arm64.py unsigned-merged-original.apk tiktok-rv-original.apk
           unzip -l tiktok-rv-original.apk AndroidManifest.xml
