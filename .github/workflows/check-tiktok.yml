@@ -1,4 +1,4 @@
-name: Check stock TikTok for ARM64
+name: Check TikTok version and patch compatibility
 
 on:
   workflow_dispatch:
@@ -7,11 +7,12 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +21,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.source == 'APKPure'
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Fetch stock package and verify version, signature and ABI
         env:
           SOURCE: ${{ matrix.source }}
@@ -33,7 +39,11 @@ jobs:
           if [[ "$SOURCE" == GooglePlay ]]; then
             curl -LsSf https://astral.sh/uv/install.sh | sh
             uv tool install gplaydl
-            uv tool run gplaydl auth --arch arm64
+            if ! uv tool run gplaydl auth --arch arm64; then
+              echo "::warning::Google Play package unavailable to this runner. See the separate APKPure check."
+              echo 'Google Play could not be verified on this runner.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             uv tool run gplaydl download "$package" -a arm64 --no-extras -o "$stock"
           else
             wget -q https://github.com/EFForg/apkeep/releases/download/1.0.0/apkeep-x86_64-unknown-linux-gnu -O apkeep
@@ -42,14 +52,57 @@ jobs:
           fi
           python3 - "$stock" <<'PY'
           from pathlib import Path
-          import os, sys
+          import os, shutil, sys
           from scripts.stock import inspect, unpack
           folder = Path(sys.argv[1])
           for archive in [*folder.glob("*.apks"), *folder.glob("*.xapk")]:
               unpack(archive, folder)
-          _, version, code, parts = inspect(folder)
+          base, version, code, parts = inspect(folder)
           message = f"{os.environ['SOURCE']} verified TikTok {version} ({code}), ARM64, {parts} APK(s)"
           print(message)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               print(message, file=summary)
+          if parts == 1:
+              shutil.move(base, "stock.apk")
+          else:
+              Path("stock-splits").mkdir()
+              for apk in folder.glob("*.apk"):
+                  shutil.move(apk, Path("stock-splits", "base.apk" if apk == base else apk.name))
           PY
+      - name: Compile and test the feed extension
+        if: matrix.source == 'APKPure'
+        env:
+          ORG_GRADLE_PROJECT_githubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_githubPackagesPassword: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          src=revanced-patches/extensions/tiktok/src/main/java/app/revanced/extension/tiktok/feedfilter
+          classes=$(mktemp -d)
+          javac -d "$classes" "$src"/{FeedRules,PublicationDate}.java tests/{FeedRules,PublicationDate}Test.java
+          java -cp "$classes" app.revanced.extension.tiktok.feedfilter.FeedRulesTest
+          java -cp "$classes" app.revanced.extension.tiktok.feedfilter.PublicationDateTest
+          cd revanced-patches
+          ./gradlew build -x test || {
+            find extensions/tiktok/build -name 'lint-results-*.txt' -exec head -n 160 {} \;
+            exit 1
+          }
+      - name: Check patch application without publishing or signing a release
+        if: matrix.source == 'APKPure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -d stock-splits ]]; then
+            wget -q https://github.com/REAndroid/APKEditor/releases/download/V1.4.1/APKEditor-1.4.1.jar -O APKEditor.jar
+            java -jar APKEditor.jar m -i stock-splits -o stock.apk
+          fi
+          cli=$(gh api repos/ReVanced/revanced-cli/releases/latest --jq '[.assets[] | select(.name | endswith(".jar"))][0].browser_download_url')
+          wget -q "$cli" -O cli.jar
+          bundle=$(find revanced-patches/patches/build/libs -name 'patches-*.rvp' ! -name '*sources*' -print -quit)
+          test -s "$bundle"
+          java -jar cli.jar patch stock.apk -p "$bundle" -b -o check.apk --purge --exclusive \
+            -e "Settings" -e "Feed filter" 2>&1 | tee check.log
+          grep -F 'INFO: "Feed filter" succeeded' check.log
+          grep -F 'INFO: "Settings" succeeded' check.log
+          grep -F 'Wanned publication date installed in native postTimeText' check.log
+          test -s check.apk

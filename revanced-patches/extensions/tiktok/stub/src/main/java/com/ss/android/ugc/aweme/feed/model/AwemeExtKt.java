@@ -6,6 +6,10 @@ package com.ss.android.ugc.aweme.feed.model;
 // awemeRawAd — so getAwemeRawAd()/isAd() miss them. Real signature:
 // public static final boolean isPseudoAd(Lcom/ss/android/ugc/aweme/feed/model/Aweme;)Z
 public class AwemeExtKt {
+    public static boolean isScheduleVideo(Aweme aweme) {
+        throw new UnsupportedOperationException("Stub");
+    }
+
     public static boolean isPseudoAd(Aweme aweme) {
         throw new UnsupportedOperationException("Stub");
     }

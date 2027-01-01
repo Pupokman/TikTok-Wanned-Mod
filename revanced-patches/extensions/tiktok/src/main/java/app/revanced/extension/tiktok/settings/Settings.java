@@ -11,6 +11,7 @@ import app.revanced.extension.shared.settings.FloatSetting;
 import app.revanced.extension.shared.settings.StringSetting;
 
 public class Settings extends BaseSettings {
+    public static final BooleanSetting SHOW_PUBLICATION_DATE = new BooleanSetting("wanned_publication_date", TRUE);
     public static final StringSetting FEED_RULES = new StringSetting("wanned_feed_rules_v1", "", false, false);
     public static final BooleanSetting REMOVE_ADS = new BooleanSetting("remove_ads", TRUE, true);
     public static final BooleanSetting SKIP_ADS_AT_RENDER = new BooleanSetting("skip_ads_at_render", TRUE, true);

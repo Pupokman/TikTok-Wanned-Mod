@@ -24,6 +24,12 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
     @Override
     public void addPreferences(Context context) {
         addPreference(new FeedRulesPreference(context));
+        addPreference(new TogglePreference(context,
+                text(context, "Дата публикации видео", "Video publication date"),
+                text(context, "Показывать день, месяц и год рядом с именем автора по времени телефона.",
+                        "Show the day, month and year next to the author in your phone’s time zone."),
+                Settings.SHOW_PUBLICATION_DATE
+        ));
         addPreference(new TogglePreference(
                 context,
                 text(context, "Убирать рекламу", "Remove feed ads"), text(context, "Скрывает рекламные ролики в ленте.", "Remove ads from feed."),

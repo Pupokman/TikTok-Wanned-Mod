@@ -125,6 +125,8 @@ jobs:
           java -cp "$classes" app.revanced.extension.tiktok.share.TikTokLinksTest
           javac -d "$classes" "$src/feedfilter/FeedRules.java" tests/FeedRulesTest.java
           java -cp "$classes" app.revanced.extension.tiktok.feedfilter.FeedRulesTest
+          javac -d "$classes" "$src/feedfilter/PublicationDate.java" tests/PublicationDateTest.java
+          java -cp "$classes" app.revanced.extension.tiktok.feedfilter.PublicationDateTest
 
       - name: Build ReVanced patches
         env:

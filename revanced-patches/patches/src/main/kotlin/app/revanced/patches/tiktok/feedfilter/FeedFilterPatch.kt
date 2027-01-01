@@ -31,6 +31,8 @@ val feedFilterPatch = bytecodePatch(
     )
 
     apply {
+        addPublicationDate()
+
         arrayOf(
             feedApiServiceLIZMethod to "$EXTENSION_CLASS_DESCRIPTOR->filter(Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;)V",
             followFeedMethod to "$EXTENSION_CLASS_DESCRIPTOR->filter(Lcom/ss/android/ugc/aweme/follow/presenter/FollowFeedList;)V",
