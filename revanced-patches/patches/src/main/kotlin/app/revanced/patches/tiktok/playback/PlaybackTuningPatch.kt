@@ -213,7 +213,26 @@ val playbackTuningPatch = bytecodePatch(
                     code[call.index + 1].opcode == Opcode.MOVE_RESULT_OBJECT &&
                     (code[call.index + 1] as OneRegisterInstruction).registerA == result &&
                     code[call.index + 2].getReference<FieldReference>()?.name == "mAddress")
+                // LocalDNSHosts initializes a null array argument between new-instance
+                // and <init>. The loop after mAddress reuses it. A DoH hit must also
+                // initialize that register, or ART can reject the entire worker.
+                val init = code[call.index - 1]
+                check(init.opcode == Opcode.INVOKE_DIRECT &&
+                    init.getReference<MethodReference>()?.name == "<init>" &&
+                    (init as FiveRegisterInstruction).registerC == result)
+                val setup = when (call.index - alloc) {
+                    2 -> ""
+                    3 -> {
+                        val zero = code[alloc + 1]
+                        check(zero.opcode == Opcode.CONST_4 && (zero as NarrowLiteralInstruction).narrowLiteral == 0)
+                        val reg = (zero as OneRegisterInstruction).registerA
+                        check(reg != result && reg != host && (init as FiveRegisterInstruction).registerE == reg)
+                        "const/4 v$reg, 0x0"
+                    }
+                    else -> error("Unexpected lookup setup in $worker")
+                }
                 addInstructionsWithLabels(alloc, """
+                    $setup
                     invoke-static {v$host}, $NET->resolve(Ljava/lang/String;)[Ljava/net/InetAddress;
                     move-result-object v$result
                     if-nez v$result, :rv_dns_done

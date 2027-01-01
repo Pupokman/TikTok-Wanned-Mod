@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: tiktok-rv-release
-  cancel-in-progress: false
+  # An explicit replacement stops an obsolete candidate before it can be published.
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[supersede]') }}
 
 jobs:
   build:
@@ -85,24 +86,19 @@ jobs:
           ./apkeep -a "$PACKAGE" -d apk-pure "$pure"
           python3 scripts/stock.py "$pure" "$requested"
 
-      - name: Set the fork revision and test link cleanup and update checks
+      - name: Set the build number and test settings, playback and updates
         id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$TIKTOK_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          revision=1
-          while gh release view "v${TIKTOK_VERSION}-fixed.$revision" >/dev/null 2>&1; do
-            ((revision+=1))
-          done
-          tag="v${TIKTOK_VERSION}-fixed.$revision"
+          channel=stable
           if [[ "$GITHUB_EVENT_NAME" == push ]] && grep -qx 'channel=beta' .github/release-trigger; then
-            beta=1
-            while gh release view "$tag-beta.$beta" >/dev/null 2>&1; do ((beta+=1)); done
-            tag="$tag-beta.$beta"
+            channel=beta
           fi
+          PYTHONPATH=. python3 -B tests/release_tag_test.py
+          git ls-remote --refs --tags origin 'refs/tags/v*-fixed.*' | cut -f2 | sed 's|^refs/tags/||' > "$RUNNER_TEMP/tags"
+          build=$(python3 scripts/release_tag.py "$TIKTOK_VERSION" "$channel" < "$RUNNER_TEMP/tags")
+          read -r tag revision <<< "$build"
           echo "FORK_TAG=$tag" >> "$GITHUB_ENV"
           echo "Building $tag"
           echo "parts=$STOCK_PARTS" >> "$GITHUB_OUTPUT"
@@ -114,6 +110,11 @@ jobs:
           release="$src/settings/preference/ForkRelease.java"
           sed -i "s/TAG = \"local\"/TAG = \"$tag\"/" "$release"
           grep -F "TAG = \"$tag\"" "$release"
+          sed -i -E "s|REPO = \"[^\"]+\"|REPO = \"$GITHUB_REPOSITORY\"|" "$release"
+          grep -F "REPO = \"$GITHUB_REPOSITORY\"" "$release"
+          [[ "$GITHUB_REPOSITORY_ID" =~ ^[1-9][0-9]*$ ]]
+          sed -i "s/REPO_ID = \"local\"/REPO_ID = \"$GITHUB_REPOSITORY_ID\"/" "$release"
+          grep -F "REPO_ID = \"$GITHUB_REPOSITORY_ID\"" "$release"
           classes=$(mktemp -d)
           javac -d "$classes" "$src/settings/SimProfile.java" "$src/playback/"{PlaybackPolicy,NetworkPolicy,MediaDns}.java tests/{SimProfile,PlaybackPolicy,NetworkPolicy}Test.java
           java -cp "$classes" app.revanced.extension.tiktok.settings.SimProfileTest
@@ -361,8 +362,9 @@ jobs:
           size = apk.stat().st_size / 1024**2
           parts = int(os.environ["PARTS"])
           print(f"**{size:.1f} MiB** · Android · ARM64 only (arm64-v8a)")
+          repo = os.environ["GITHUB_REPOSITORY"]
           if "-beta." in os.environ["TAG"]:
-              print("\n### Что изменилось после [Beta 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.1)\n")
+              print(f"\n### Что изменилось после [Beta 1](https://github.com/{repo}/releases/tag/v48.4.2-fixed.3-beta.1)\n")
               print("**TikTok Wanned Mod** — неофициальная сборка на основе проекта thelok1s/tiktok-rv. На телефоне приложение по-прежнему называется **TikTok**. Пакет и подпись прежние. Регион SIM по умолчанию — Беларусь (A1). Выбранная вручную страна сохраняется.\n")
               print("Откройте **Настройки ReVanced → Сеть и воспроизведение**. Сразу после обновления действуют ваши настройки Beta 1. Новые функции включаются отдельно.\n")
               print("- Для Wi-Fi и мобильной сети можно задать разные ограничения качества или выбрать максимальное доступное разрешение. Работает с роликами, у которых плеер видит несколько вариантов.")
@@ -376,7 +378,7 @@ jobs:
               print("You can test the TTQUIC loader switch, JATO feed queue and display refresh rate separately. Playback statistics count DNS answers, failures, usable CDN samples and changes to URL and quality lists. The beta update checker includes prereleases. No speedup has been measured on a real phone.")
           if os.environ["TAG"] == "v48.4.2-fixed.2":
               first = 548563738 / 1024**2
-              print("\n### What changed since [build 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.1)\n")
+              print(f"\n### What changed since [build 1](https://github.com/{repo}/releases/tag/v48.4.2-fixed.1)\n")
               print(f"The APK went from **{first:.1f} MiB to {size:.1f} MiB**, saving {first-size:.1f} MiB.")
               print("Build 1 included both ARMv7 and ARM64 libraries. Build 2 drops 32-bit ARM support.")
               if parts > 1:

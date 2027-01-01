@@ -65,8 +65,11 @@ public final class UpdatePreference extends Preference {
 
     private static String latestTag() throws Exception {
         boolean beta = ForkRelease.TAG.contains("-beta.");
-        URL url = new URL("https://api.github.com/repos/" + ForkRelease.REPO
-                + (beta ? "/releases?per_page=10" : "/releases/latest"));
+        return latestTag(beta, ForkRelease.REPO_ID);
+    }
+
+    private static String latestTag(boolean beta, String repoId) throws Exception {
+        URL url = new URL(ForkRelease.releasesApi(beta, repoId));
         HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         connection.setConnectTimeout(6000);
         connection.setReadTimeout(8000);
@@ -75,7 +78,12 @@ public final class UpdatePreference extends Preference {
         connection.setRequestProperty("User-Agent", "TikTok Wanned Mod");
         connection.setRequestProperty("Accept", "application/vnd.github+json");
         try {
-            if (connection.getResponseCode() != 200) throw new java.io.IOException("GitHub unavailable");
+            int status = connection.getResponseCode();
+            if (status == 404 && repoId.matches("[1-9][0-9]*")) {
+                // Detaching can change the numeric ID while keeping the project name.
+                return latestTag(beta, "local");
+            }
+            if (status != 200) throw new java.io.IOException("GitHub unavailable");
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
                 StringBuilder body = new StringBuilder();
