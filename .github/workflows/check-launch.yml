@@ -35,13 +35,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release download --pattern 'tiktok-rv-original.apk*'
       - run: sha256sum --check tiktok-rv-original.apk.sha256
-      - name: Get build 1 for the 48.4.2 upgrade test
-        if: inputs.tag == 'v48.4.2-fixed.2'
+      - name: Get the stable APK for the beta upgrade test
+        if: startsWith(inputs.tag, 'v48.4.2-fixed.3-beta.')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v48.4.2-fixed.1 --pattern tiktok-rv-original.apk --output previous.apk
-          echo '9e7dd4f0a7f4c3a2b9e92f82d2cfc4e8b348715c83d154791db067533c40c82a  previous.apk' | sha256sum -c -
+          gh release download v48.4.2-fixed.2 --pattern tiktok-rv-original.apk --output previous.apk
+          echo 'd67320a45df08951cfac20d04c174ea9fecb202cb90d4f763561f27ba4c107bf  previous.apk' | sha256sum -c -
       - name: Allow the runner to use KVM
         run: sudo chgrp "$(id -gn)" /dev/kvm && sudo chmod g+rw /dev/kvm
       - name: Install and launch the signed APK

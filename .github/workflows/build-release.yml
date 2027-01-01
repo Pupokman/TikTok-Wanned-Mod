@@ -98,6 +98,12 @@ jobs:
             ((revision+=1))
           done
           tag="v${TIKTOK_VERSION}-fixed.$revision"
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && grep -qx 'channel=beta' .github/release-trigger; then
+            beta=1
+            while gh release view "$tag-beta.$beta" >/dev/null 2>&1; do ((beta+=1)); done
+            tag="$tag-beta.$beta"
+          fi
+          echo "FORK_TAG=$tag" >> "$GITHUB_ENV"
           echo "Building $tag"
           echo "parts=$STOCK_PARTS" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -109,6 +115,9 @@ jobs:
           sed -i "s/TAG = \"local\"/TAG = \"$tag\"/" "$release"
           grep -F "TAG = \"$tag\"" "$release"
           classes=$(mktemp -d)
+          javac -d "$classes" "$src/settings/SimProfile.java" "$src/playback/PlaybackPolicy.java" tests/{SimProfile,PlaybackPolicy}Test.java
+          java -cp "$classes" app.revanced.extension.tiktok.settings.SimProfileTest
+          java -cp "$classes" app.revanced.extension.tiktok.playback.PlaybackPolicyTest
           javac -d "$classes" "$release" "$src/share/TikTokLinks.java" tests/{ForkRelease,TikTokLinks}Test.java
           java -cp "$classes" app.revanced.extension.tiktok.settings.preference.ForkReleaseTest
           java -cp "$classes" app.revanced.extension.tiktok.share.TikTokLinksTest
@@ -146,7 +155,7 @@ jobs:
           wget -q "$CLI_URL" -O revanced-cli.jar
           wget -q https://github.com/REAndroid/APKEditor/releases/download/V1.4.1/APKEditor-1.4.1.jar -O APKEditor.jar
 
-      - name: Merge TikTok splits and apply all nine patches
+      - name: Merge TikTok splits and verify every selected patch
         shell: bash
         run: |
           set -euo pipefail
@@ -182,6 +191,7 @@ jobs:
           patches=("Settings" "Feed filter" "Downloads" "SIM spoof"
                    "Remember clear display" "Show seekbar" "Playback speed" "Disable login requirement"
                    "Sanitize sharing links")
+          if [[ "$FORK_TAG" == *-beta.* ]]; then patches+=("Playback tuning beta"); fi
           args=()
           for patch in "${patches[@]}"; do
             args+=(-e "$patch")
@@ -310,7 +320,7 @@ jobs:
           set -euo pipefail
 
           if [ "${{ github.event_name }}" = "push" ] && [ -s ".github/release-trigger" ]; then
-            CHANGELOG=$(sed '1{/^version=/d;}' .github/release-trigger)
+            CHANGELOG=$(sed '1{/^version=/d;};/^channel=beta$/d' .github/release-trigger)
           else
             CHANGELOG="${DISPATCH_CHANGELOG:-No detailed upstream changelog was supplied for this build.}"
           fi
@@ -346,6 +356,13 @@ jobs:
           size = apk.stat().st_size / 1024**2
           parts = int(os.environ["PARTS"])
           print(f"**{size:.1f} MiB** · Android · ARM64 only (arm64-v8a)")
+          if "-beta." in os.environ["TAG"]:
+              print("\n### Beta changes since [48.4.2 build 2](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.2)\n")
+              print("**Belarus (A1) is the new default SIM region.** The first launch switches the old Latvian default to Belarus and keeps custom profiles and the on/off setting. Pick a country under **ReVanced settings → SIM region → Country** to fill in all three fields. Choose **Other country** for manual entry. Restart TikTok after changing countries. This does not change your IP address or account region.\n")
+              print("**Network and playback** adds a tenth, experimental patch. Two options start enabled. Feed preload tasks are capped at 384 KiB with one concurrent request where supported. A 5-second player buffer limit becomes 8 seconds. Fast swipes may take longer and data use can change.\n")
+              print("Optional switches allow one retry when the media loader sets a zero retry limit, enable adaptive bitrate for compatible DASH streams and disable QUIC in the Cronet setup path. Other transports may still use QUIC. Turn all five switches off and restart to use TikTok’s own values.\n")
+              print("Session statistics show time to first frame and counts of buffering, decoder waits, retries and errors. They stay in memory. No speed improvement has been measured on a mobile network.\n")
+              print("**Обновление беты.** По умолчанию выбрана Беларусь (A1). В меню «Регион SIM-карты → Страна» можно выбрать страну без ручного ввода кодов. В разделе «Сеть и воспроизведение» доступны пять переключателей и статистика плеера. Включены ограничение предзагрузки и увеличение буфера. Для возврата к штатным параметрам выключите все пять переключателей и перезапустите TikTok.")
           if os.environ["TAG"] == "v48.4.2-fixed.2":
               first = 548563738 / 1024**2
               print("\n### What changed since [build 1](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.1)\n")
@@ -377,7 +394,7 @@ jobs:
 
           ### In this fork
 
-          ReVanced applied all nine patches for feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
+          ReVanced applied the nine standard patches for feed filtering, downloads, SIM region, Clear Display memory, the seekbar, playback speed, browsing without signing in, settings and link cleanup.
 
           Open **ReVanced settings** under **Terms and policies**. The menu supports Russian and English. **About the mod** shows your build number. **Check for updates** contacts GitHub only when you tap it.
 
@@ -396,7 +413,12 @@ jobs:
           \`B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF:FB:47:10:1F:0F\`
           EOF
 
-          gh release create "$TAG" \
+          flags=()
+          if [[ "$TAG" == *-beta.* ]]; then
+            flags+=(--prerelease --latest=false)
+            TITLE="TikTok-RV $TIKTOK_VERSION (build $revision, beta ${TAG##*.}) — ARM64"
+          fi
+          gh release create "$TAG" "${flags[@]}" \
             tiktok-rv-original.apk \
             tiktok-rv-original.apk.sha256 \
             signing-certificate.txt \

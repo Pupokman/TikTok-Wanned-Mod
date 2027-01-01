@@ -13,6 +13,7 @@ import app.revanced.extension.shared.settings.preference.AbstractPreferenceFragm
 import app.revanced.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
 import app.revanced.extension.tiktok.settings.preference.categories.ExtensionPreferenceCategory;
 import app.revanced.extension.tiktok.settings.preference.categories.FeedFilterPreferenceCategory;
+import app.revanced.extension.tiktok.settings.preference.categories.PlaybackCategory;
 import app.revanced.extension.tiktok.settings.preference.categories.SimSpoofPreferenceCategory;
 
 /**
@@ -56,6 +57,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         new FeedFilterPreferenceCategory(context, preferenceScreen);
         new DownloadsPreferenceCategory(context, preferenceScreen);
         new SimSpoofPreferenceCategory(context, preferenceScreen);
+        new PlaybackCategory(context, preferenceScreen);
         new ExtensionPreferenceCategory(context, preferenceScreen);
     }
 }

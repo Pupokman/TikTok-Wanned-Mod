@@ -3,6 +3,8 @@ package app.revanced.extension.tiktok.settings;
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 
+import android.content.SharedPreferences;
+import app.revanced.extension.shared.settings.Setting;
 import app.revanced.extension.shared.settings.BaseSettings;
 import app.revanced.extension.shared.settings.BooleanSetting;
 import app.revanced.extension.shared.settings.FloatSetting;
@@ -20,7 +22,31 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting CLEAR_DISPLAY = new BooleanSetting("clear_display", FALSE);
     public static final FloatSetting REMEMBERED_SPEED = new FloatSetting("REMEMBERED_SPEED", 1.0f);
     public static final BooleanSetting SIM_SPOOF = new BooleanSetting("simspoof", TRUE, true);
-    public static final StringSetting SIM_SPOOF_ISO = new StringSetting("simspoof_iso", "lv");
-    public static final StringSetting SIMSPOOF_MCCMNC = new StringSetting("simspoof_mccmnc", "24701");
-    public static final StringSetting SIMSPOOF_OP_NAME = new StringSetting("simspoof_op_name", "LMT");
+    private static final String ISO = "simspoof_iso", CODE = "simspoof_mccmnc", NAME = "simspoof_op_name";
+
+    static {
+        SharedPreferences prefs = Setting.preferences.preferences;
+        String marker = "tiktok_rv_sim_by_v1";
+        if (!prefs.contains(marker)) {
+            SimProfile profile = SimProfile.upgrade(prefs.getString(ISO, null),
+                    prefs.getString(CODE, null), prefs.getString(NAME, null));
+            SharedPreferences.Editor edit = prefs.edit().putBoolean(marker, true);
+            if (profile == SimProfile.DEFAULT) {
+                edit.remove(ISO).remove(CODE).remove(NAME);
+            } else {
+                edit.putString(ISO, profile.iso).putString(CODE, profile.code).putString(NAME, profile.name);
+            }
+            edit.apply();
+        }
+    }
+
+    public static final StringSetting SIM_SPOOF_ISO = new StringSetting(ISO, SimProfile.DEFAULT.iso);
+    public static final StringSetting SIMSPOOF_MCCMNC = new StringSetting(CODE, SimProfile.DEFAULT.code);
+    public static final StringSetting SIMSPOOF_OP_NAME = new StringSetting(NAME, SimProfile.DEFAULT.name);
+
+    public static final BooleanSetting LIGHT_PRELOAD = new BooleanSetting("rv_light_preload", TRUE, true);
+    public static final BooleanSetting EXTRA_BUFFER = new BooleanSetting("rv_extra_buffer", TRUE, true);
+    public static final BooleanSetting MEDIA_RETRY = new BooleanSetting("rv_media_retry", FALSE, true);
+    public static final BooleanSetting DASH_ABR = new BooleanSetting("rv_dash_abr", FALSE, true);
+    public static final BooleanSetting NO_CRONET_QUIC = new BooleanSetting("rv_no_cronet_quic", FALSE, true);
 }

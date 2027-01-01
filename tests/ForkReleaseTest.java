@@ -9,6 +9,10 @@ public class ForkReleaseTest {
             if (ForkRelease.newer(current, latest)) throw new AssertionError(current);
         }
         if (ForkRelease.newer(current, current)) throw new AssertionError("same build");
+        String beta = current + "-beta.1";
+        if (!ForkRelease.newer(current, beta) || ForkRelease.newer(beta, current)
+                || ForkRelease.newer("v48.3.3-fixed.1", beta)
+                || !ForkRelease.newer(current + "-beta.2", beta)) throw new AssertionError("beta order");
         try {
             ForkRelease.newer("v48.3.3-fixed.3/other", current);
             throw new AssertionError("invalid tag accepted");

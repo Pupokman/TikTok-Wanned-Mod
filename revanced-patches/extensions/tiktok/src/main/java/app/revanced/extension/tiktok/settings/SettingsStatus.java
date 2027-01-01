@@ -17,6 +17,12 @@ public class SettingsStatus {
         simSpoofEnabled = true;
     }
 
+    public static boolean playbackTuning;
+
+    public static void enablePlaybackTuning() {
+        playbackTuning = true;
+    }
+
     public static void load() {
 
     }

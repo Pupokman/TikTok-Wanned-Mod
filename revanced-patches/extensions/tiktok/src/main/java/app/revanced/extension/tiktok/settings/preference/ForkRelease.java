@@ -7,7 +7,7 @@ final class ForkRelease {
     static final String REPO = "Pupokman/tiktok-rv_testing";
     static final String URL = "https://github.com/" + REPO;
     static final String TAG = "local"; // Replaced by the release workflow before compilation.
-    private static final Pattern FORMAT = Pattern.compile("v([0-9]+)\\.([0-9]+)\\.([0-9]+)-fixed\\.([0-9]+)");
+    private static final Pattern FORMAT = Pattern.compile("v([0-9]+)\\.([0-9]+)\\.([0-9]+)-fixed\\.([0-9]+)(?:-beta\\.([0-9]+))?");
 
     static boolean newer(String remote, String installed) {
         Matcher left = FORMAT.matcher(remote);
@@ -18,7 +18,8 @@ final class ForkRelease {
             int b = Integer.parseInt(right.group(i));
             if (a != b) return a > b;
         }
-        return false;
+        if (right.group(5) == null) return false;
+        return left.group(5) == null || Integer.parseInt(left.group(5)) > Integer.parseInt(right.group(5));
     }
 
     private ForkRelease() {}

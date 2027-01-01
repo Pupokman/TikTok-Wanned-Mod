@@ -18,6 +18,14 @@
 
 Если установлен TikTok из Google Play или ранняя тестовая сборка с другой подписью, Android не примет обновление поверх неё. Сохраните важные черновики перед удалением приложения.
 
+## Бета 48.4.2
+
+Бета-версии доступны в [списке релизов](https://github.com/Pupokman/tiktok-rv_testing/releases). Ссылка выше ведёт на стабильную версию.
+
+- **Регион SIM-карты → Страна**. Беларусь (A1) заменяет прежнюю Латвию по умолчанию. Выберите страну из списка и перезапустите приложение. Коды заполнятся автоматически. Ручной ввод доступен через «Другая страна». Подмена SIM не меняет IP-адрес или страну аккаунта.
+- **Сеть и воспроизведение**. Включены ограничение предзагрузки и увеличение буфера. Повтор загрузки, адаптивное качество DASH и отключение QUIC в Cronet можно проверить отдельно. Влияние зависит от ролика и сети. Чтобы вернуть параметры TikTok, выключите пять переключателей и перезапустите приложение.
+- **Статистика плеера**. Среднее время до первого кадра и счётчики событий хранятся в памяти до сброса или завершения процесса.
+
 ## Где искать настройки
 
 Откройте **Профиль → ☰ → Настройки и конфиденциальность → Условия и политики → Настройки ReVanced**. При русской локали меню открывается на русском, в остальных случаях на английском.
@@ -44,7 +52,7 @@
 - показ полосы прокрутки видео
 - очистка текстовых ссылок TikTok при копировании и отправке
 - запоминание Clear Display
-- подмена SIM-региона, по умолчанию на Латвию.
+- подмена SIM-региона, в стабильной 48.4.2 (сборка 2) по умолчанию выбрана Латвия, в бете — Беларусь.
 
 ## Вход в аккаунт
 
@@ -99,6 +107,8 @@ This is an **unofficial TikTok build** and a fork of [thelok1s/tiktok-rv](https:
 Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). The build prefers matching ARM64 splits and falls back to a single stock APK. Only ARM64 libraries ship in either case.
 
 The filename `tiktok-rv-original.apk` refers to the global TikTok package. The APK is patched. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
+
+The [beta](https://github.com/Pupokman/tiktok-rv_testing/releases) defaults to Belarus (A1). Choose a country under **SIM region → Country**. **Network and playback** includes preload and buffer limits, optional retries, DASH and Cronet controls and in-memory statistics. Turn all five controls off and restart to restore stock player settings.
 
 Open **Profile → ☰ → Settings and privacy → Terms and policies → ReVanced settings**. Russian locales get Russian labels. Other locales use English.
 
