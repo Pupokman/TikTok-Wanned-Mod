@@ -21,6 +21,43 @@ public final class NetworkPolicyTest {
         return packet;
     }
 
+    // A common CDN response: a compressed CNAME followed by the target's A record.
+    static byte[] aliasResponse(String host) throws IOException {
+        byte[] base = response(host);
+        int answer = base.length - 16;
+        int target = answer + 12;
+        // Keep the suffix of v16.tiktokcdn.com and change just the first label.
+        byte[] cname = {(byte) 192,12, 0,5, 0,1, 0,0,0,5, 0,6, 3,'v','1','9',(byte) 192,16};
+        byte[] packet = Arrays.copyOf(base, base.length + cname.length);
+        packet[7] = 2;
+        System.arraycopy(cname, 0, packet, answer, cname.length);
+        System.arraycopy(base, answer, packet, answer + cname.length, 16);
+        packet[answer + cname.length + 1] = (byte) target;
+        return packet;
+    }
+
+    static void testDns(String host) throws IOException {
+        byte[] alias = aliasResponse(host);
+        check(MediaDns.answer(host, alias)[0].getHostAddress().equals("1.2.3.4"));
+        // Remove the CNAME relation. An unrelated A must no longer answer the question.
+        alias[MediaDns.question(host).length + 3] = 16; // Change the first answer type to TXT.
+        check(MediaDns.answer(host, alias) == null);
+        for (int[] prefix : new int[][]{{0,0},{10,2},{100,64},{127,0},{169,254},{172,16},{192,168},{224,0}}) {
+            byte[] packet = response(host);
+            packet[packet.length - 4] = (byte) prefix[0];
+            packet[packet.length - 3] = (byte) prefix[1];
+            check(MediaDns.answer(host, packet) == null);
+        }
+        byte[] truncated = response(host);
+        truncated[2] |= 2;
+        try { MediaDns.answer(host, truncated); throw new AssertionError("TC bit"); }
+        catch (IOException expected) {}
+        check(MediaDns.endpoint("unknown", "abcdef") == null);
+        check(MediaDns.endpoint("nextdns", "abcdef").equals("https://dns.nextdns.io/abcdef"));
+        check(MediaDns.endpoint("nextdns", "abcdefg") == null);
+        check(MediaDns.endpoint("nextdns", "abcdef/path") == null);
+    }
+
     public static void main(String[] args) throws Exception {
         String a = "v16.tiktokcdn.com", b = "v19.tiktokcdn.com";
         String main = "https://" + a + "/video/a?sig=a%2Bb";
@@ -31,6 +68,10 @@ public final class NetworkPolicyTest {
         check(NetworkPolicy.host("https://evil@" + a + "/v") == null);
         check(NetworkPolicy.domain(a + ".example.org") == null);
         check(NetworkPolicy.domain("127.0.0.1") == null);
+        check(NetworkPolicy.host("https://" + a + ":8443/video") == null);
+        check(NetworkPolicy.host("https://" + a + ".example.com/video") == null);
+        check(NetworkPolicy.host("https://V16.TIKTOKCDN.COM/path").equals(a));
+        testDns(a);
         p.observe(a, 403, 0, 0, 1);
         p.observe(a, 503, 0, 0, 2);
         check(p.samples == 1 && p.order(urls, 3) == urls);
@@ -45,6 +86,10 @@ public final class NetworkPolicyTest {
             if (i < 2) check(p.order(urls, 11) == urls);
         }
         check(p.order(urls, 12).get(0).equals(alt));
+        List<String> mixed = Arrays.asList(main, alt, "https://example.org/video");
+        check(p.order(mixed, 12) == mixed);
+        check(p.order(urls, 12).get(1).equals(main));
+        check(urls.get(0).equals(main));
         p.observe(b, 500, 0, 0, 13);
         check(p.order(urls, 14) == urls);
         List<String> tracks = Arrays.asList("hd", "sd", "fhd", "hd2");

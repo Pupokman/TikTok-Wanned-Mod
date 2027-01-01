@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/Pupokman/tiktok-rv_testing)](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Pupokman/tiktok-rv_testing/total)](https://github.com/Pupokman/tiktok-rv_testing/releases)
 
-> **Неофициальная сборка TikTok.** Это форк [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok и ByteDance не выпускают и не поддерживают эти APK.
+> **Неофициальная сборка TikTok.** Проект основан на [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok и ByteDance не выпускают и не поддерживают эти APK.
 
 TikTok Wanned Mod собирает один APK для Android на основе глобальной версии TikTok (`com.zhiliaoapp.musically`). Все релизы начиная с `v46.8.3-fixed.1` подписаны одним ключом.
 
@@ -12,24 +12,38 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Скачать и установить
 
-[Скачать APK последнего релиза](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Описание и контрольная сумма](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
+[Скачать стабильную версию APK](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Описание и контрольная сумма](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
 
-Установите `tiktok-rv-original.apk` поверх предыдущего релиза этого форка. Слово `original` в имени файла указывает на глобальную версию TikTok. APK модифицирован.
+Установите `tiktok-rv-original.apk` поверх предыдущей сборки. Имя файла оставили прежним для совместимости со ссылками на обновления. На телефоне приложение называется **TikTok**.
 
 Если установлен TikTok из Google Play или ранняя тестовая сборка с другой подписью, Android не примет обновление поверх неё. Сохраните важные черновики перед удалением приложения.
 
 ## 48.4.2 Beta 2
 
-Бета-версии доступны в [списке релизов](https://github.com/Pupokman/tiktok-rv_testing/releases). Ссылка выше ведёт на стабильную версию.
+[Скачать Beta 2 для ARM64](https://github.com/Pupokman/tiktok-rv_testing/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Описание и SHA-256](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.2)
 
-- **Регион SIM-карты → Страна**. Беларусь (A1) заменяет прежнюю Латвию по умолчанию. Выберите страну из списка и перезапустите приложение. Коды заполнятся автоматически. Ручной ввод доступен через «Другая страна». Подмена SIM не меняет IP-адрес или страну аккаунта.
-- **Сеть и воспроизведение**. Сохраняются параметры Beta 1. На новой установке включены лимит предзагрузки и увеличение буфера. У каждого из новых параметров есть штатный режим.
-- **Качество**. Настраивается отдельно для Wi-Fi и мобильной сети. Если все доступные разрешения выше лимита, остаётся самое низкое. При неизвестных размерах или типе сети выбор остаётся за плеером.
-- **DNS для видео**. По умолчанию работает штатный DNS. Можно выбрать Яндекс, Quad9, Quad9 ECS, NextDNS с ID профиля, AdGuard с фильтрацией или без неё, Mullvad, Cloudflare или Google. Провайдер получит имена видеосерверов. Режим действует на локальные запросы IPv4 для поддерживаемых доменов в медиазагрузчике. Другие компоненты TikTok могут использовать собственные адреса. При ошибке запрос обрабатывает штатный резолвер. Следующая попытка через DoH возможна через 30 секунд.
-- **Запасной видеосервер**. Если плеер передаёт данные о загрузке, приложение сравнивает ссылки из одного списка TikTok. После двух ошибок 408 или 5xx оно может поставить запасную ссылку первой. Для сравнения скоростей нужны три замера на каждом сервере и разница более чем в 1,6 раза. Через три минуты без новых данных оценка устаревает. Смена сети сбрасывает оценки.
-- **Сравнение с Beta 1**. Оставьте штатный DNS, автоматическое качество и частоту экрана. Выключите выбор запасного сервера, JATO и переключатель «Отключать TTQUIC для видео». Перезапустите приложение. В статистике плеера сбросьте счётчики и меняйте по одному параметру. При нуле замеров CDN порядок ссылок не меняется.
+В разделе **О моде** проверьте номер сборки `v48.4.2-fixed.3-beta.2`. Если поверх Beta 1 установить Beta 2, выбранные параметры сохранятся. Проверка обновлений внутри беты учитывает предварительные релизы. [Тест на Android 15](https://github.com/Pupokman/tiktok-rv_testing/actions/runs/53100079317) проверил установку поверх Beta 1 и запуск приложения.
 
-На телефоне приложение сохраняет название **TikTok**. В разделе «О моде» указаны TikTok Wanned Mod и номер сборки.
+В разделе **Регион SIM-карты → Страна** по умолчанию выбрана Беларусь (A1). При выборе оператора из списка коды заполнятся автоматически. Для ручного ввода выберите «Другая страна». Перезапустите приложение. Настройка SIM не меняет IP-адрес или страну аккаунта.
+
+### Сеть и воспроизведение
+
+При первой установке включены ограничение предзагрузки и увеличенный буфер из Beta 1. Новые параметры по умолчанию сохраняют штатное поведение.
+
+| Настройка | Что меняется |
+| --- | --- |
+| Качество по Wi-Fi и в мобильной сети | Для каждой сети можно выбрать авто, предел 360p–1080p или максимум. Если все варианты выше предела, остаётся самый низкий. При неизвестных размерах или типе сети решает плеер. |
+| DNS для видео | Для части запросов IPv4 к видеосерверам можно включить DNS over HTTPS. По умолчанию работает штатный DNS. |
+| Выбирать запасной видеосервер | Меняется порядок ссылок, которые прислал TikTok. Подписанные адреса сохраняются. |
+| Отключать TTQUIC для видео | Управляет загрузчиком видео. Переключатель QUIC в Cronet работает отдельно. |
+| Очередь кадров JATO | Включает эксперимент TikTok для ленты. Если прокрутка стала хуже, отключите его и перезапустите приложение. |
+| Частота экрана в ленте | Запрашивает поддерживаемую частоту у Android. Частота кадров самого ролика не меняется. |
+
+**Выбор DNS.** Доступны Яндекс, Quad9, Quad9 ECS, NextDNS, AdGuard с фильтрацией и без неё, Mullvad, Cloudflare и Google. Для NextDNS укажите ID профиля из шести символов (0–9, A–F). Выбранный сервис получит имена запрашиваемых видеосерверов. После смены DNS перезапустите TikTok. При ошибке или ожидании дольше 1,1 секунды загрузчик вернётся к штатному DNS. Следующая попытка через DoH возможна через 30 секунд.
+
+**Проверка результата.** На одной сети откройте «Статистика плеера», сбросьте счётчики и пролистайте ленту. Измените один параметр и повторите проверку. Сравните время до первого кадра и число буферизаций при похожем количестве роликов. Ноль ответов DoH может означать, что плеер использовал кэш или другой способ поиска адресов.
+
+Запасная ссылка может стать первой после двух ошибок 408 или 5xx. Для сравнения по скорости нужны три замера на каждом сервере и преимущество более чем в 1,6 раза. При нуле замеров CDN порядок не меняется. Через три минуты без данных оценка устаревает. Статистика серверов хранится в памяти и сбрасывается при смене сети.
 
 ## Где искать настройки
 
@@ -37,11 +51,11 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ### О приложении и другие настройки
 
-- **О моде** показывает точный номер сборки и открывает этот форк на GitHub.
+- **О моде** показывает точный номер сборки и открывает страницу проекта на GitHub.
 - **Проверить обновления** запрашивает последний релиз с GitHub только по нажатию. Если доступна новая версия или новая сборка той же версии, нажмите на появившийся номер, чтобы открыть релиз. Установка остаётся ручной.
 - **Очищать ссылки TikTok** убирает известные метки вроде `_t`, `_r` и `utm_source` из обычного текста при копировании и отправке через Android. Параметры вроде `t=38` сохраняются. Короткие ссылки не разворачиваются.
 
-## Что исправлено в этом форке
+## Как применяются патчи
 
 Часть кода ленты и настроек TikTok может находиться в отдельных модулях, например `df_a_dex.apk`. Раньше сборка применяла патчи только к базовому APK. В [сборке 47.7.3](https://github.com/Pupokman/tiktok-rv_testing/actions/runs/43562065149) ReVanced записал APK, хотя не смог применить патчи настроек, фильтра ленты, скорости воспроизведения и Clear Display.
 
@@ -70,7 +84,7 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Подпись релизов
 
-Все релизные сборки этого форка подписываются одним постоянным ключом.
+Все релизные сборки TikTok Wanned Mod подписываются одним постоянным ключом.
 
 SHA-256 сертификата
 
@@ -84,7 +98,9 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 Патчи компилируются из `revanced-patches`. Ключ подписи хранится в GitHub Actions Secrets.
 
-Перед публикацией сборка проверяет результаты ReVanced, имя пакета, версию, наличие AndroidManifest.xml и сертификат подписи.
+Для беты укажите `channel=beta` второй строкой. Номер следующей сборки определяется по Git-тегам. Бета публикуется отдельно и сохраняет прежнюю ссылку на стабильный выпуск.
+
+Перед публикацией проверяются результаты ReVanced, название TikTok, имя пакета, версия, манифест и сертификат подписи. Для беты дополнительно проверяется разрешение на чтение состояния сети.
 
 Затем [тест запуска](.github/workflows/check-launch.yml) устанавливает подписанный APK на эмулятор Android 15, запускает TikTok и 30 секунд следит за процессом. В конце тест проверяет, что TikTok на переднем плане, и записывает расход памяти основного процесса (PSS) в лог. При ошибке публикация останавливается. Вход, воспроизведение и работу функций внутри приложения этот тест не проверяет.
 
@@ -92,7 +108,7 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 ## Upstream и лицензия
 
-Этот форк основан на [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv) и использует инструменты и код экосистемы ReVanced.
+TikTok Wanned Mod основан на [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv) и использует инструменты и код экосистемы ReVanced.
 
 - [gplaydl](https://github.com/rehmatworks/gplaydl)
 - [revanced-cli](https://github.com/ReVanced/revanced-cli)
@@ -105,7 +121,7 @@ B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF
 
 ## English
 
-This is an **unofficial TikTok build** and a fork of [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok and ByteDance do not publish or support these APKs.
+This is an **unofficial TikTok build** based on [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok and ByteDance do not publish or support these APKs.
 
 [Download the latest APK](https://github.com/Pupokman/tiktok-rv_testing/releases/latest/download/tiktok-rv-original.apk) · [Release notes and checksum](https://github.com/Pupokman/tiktok-rv_testing/releases/latest)
 
@@ -113,11 +129,13 @@ Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). 
 
 The filename `tiktok-rv-original.apk` refers to the global TikTok package. The APK is patched. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
 
-The [beta](https://github.com/Pupokman/tiktok-rv_testing/releases) defaults to Belarus (A1). Choose a country under **SIM region → Country**. **Network and playback** includes preload and buffer limits, optional retries, DASH and Cronet controls and in-memory statistics. Beta 2 adds optional media DNS over HTTPS, local video server ranking, quality limits for Wi-Fi and mobile data, TTQUIC, JATO and display refresh controls. The launcher name stays TikTok. The selected DNS service sees the matching video hostnames. Use the default resolver to keep normal DNS behavior.
+[Download Beta 2 for ARM64](https://github.com/Pupokman/tiktok-rv_testing/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Release notes and SHA-256](https://github.com/Pupokman/tiktok-rv_testing/releases/tag/v48.4.2-fixed.3-beta.2)
+
+The beta defaults to Belarus (A1). Choose a country under **SIM region → Country**. **Network and playback** includes preload and buffer limits, optional retries, DASH and Cronet controls and in-memory statistics. Beta 2 adds optional media DNS over HTTPS, local video server ranking, quality limits for Wi-Fi and mobile data, TTQUIC, JATO and display refresh controls. The launcher name stays TikTok. The selected DNS service sees the matching video hostnames. Use the default resolver to keep normal DNS behavior.
 
 Open **Profile → ☰ → Settings and privacy → Terms and policies → ReVanced settings**. Russian locales get Russian labels. Other locales use English.
 
-Under **Miscellaneous**, tap **About the mod** for the build tag and fork link. **Check for updates** queries GitHub on demand and compares the TikTok version and fork revision. Tap a newer tag to view the release. Installation is manual.
+Under **Miscellaneous**, tap **About the mod** for the build tag and project link. **Check for updates** queries GitHub on demand and compares the TikTok version and build number. Tap a newer tag to view the release. Installation is manual.
 
 **Sanitize sharing links** removes known tracking parameters from plain-text TikTok links copied or shared through Android. It keeps timestamps and does not expand short links.
 
