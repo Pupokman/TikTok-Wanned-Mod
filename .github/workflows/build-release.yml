@@ -105,7 +105,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$TIKTOK_VERSION" >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          echo "artifact=tiktok-rv-release-$TIKTOK_VERSION" >> "$GITHUB_OUTPUT"
+          echo "artifact=TikTok-Wanned-Mod" >> "$GITHUB_OUTPUT"
           src=revanced-patches/extensions/tiktok/src/main/java/app/revanced/extension/tiktok
           release="$src/settings/preference/ForkRelease.java"
           sed -i "s/TAG = \"local\"/TAG = \"$tag\"/" "$release"
@@ -262,17 +262,17 @@ jobs:
             --ks-pass "pass:$KS_PASS" \
             --key-pass "pass:$KS_PASS" \
             --ks-key-alias "$KS_ALIAS" \
-            --out tiktok-rv-original.apk \
+            --out TikTok-Wanned-Mod.apk \
             unsigned-arm64.apk
 
-          "$APKSIGNER" verify --verbose --print-certs tiktok-rv-original.apk | tee signing-certificate.txt
-          if ! tr '[:upper:]' '[:lower:]' < signing-certificate.txt | grep -q "$EXPECTED_CERT_SHA256"; then
+          "$APKSIGNER" verify --verbose --print-certs TikTok-Wanned-Mod.apk | tee TikTok-Wanned-Mod.txt
+          if ! tr '[:upper:]' '[:lower:]' < TikTok-Wanned-Mod.txt | grep -q "$EXPECTED_CERT_SHA256"; then
             echo "ERROR: APK was signed with an unexpected certificate"
             exit 1
           fi
 
           AAPT=$(find "$ANDROID_SDK_ROOT/build-tools" -type f -name aapt | sort -V | tail -n1)
-          FINAL_BADGING=$("$AAPT" dump badging tiktok-rv-original.apk)
+          FINAL_BADGING=$("$AAPT" dump badging TikTok-Wanned-Mod.apk)
           sed -n '1,5p' <<< "$FINAL_BADGING"
           grep -Fq "package: name='com.zhiliaoapp.musically'" <<< "$FINAL_BADGING"
           grep -Fq "versionName='$TIKTOK_VERSION'" <<< "$FINAL_BADGING"
@@ -281,10 +281,10 @@ jobs:
           if [[ "$FORK_TAG" == *-beta.* ]]; then
             grep -F "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'" <<< "$FINAL_BADGING"
           fi
-          "$(dirname "$APKSIGNER")/zipalign" -c -P 16 4 tiktok-rv-original.apk
-          python3 scripts/arm64.py unsigned-merged-original.apk tiktok-rv-original.apk
-          unzip -l tiktok-rv-original.apk AndroidManifest.xml
-          sha256sum tiktok-rv-original.apk | tee tiktok-rv-original.apk.sha256
+          "$(dirname "$APKSIGNER")/zipalign" -c -P 16 4 TikTok-Wanned-Mod.apk
+          python3 scripts/arm64.py unsigned-merged-original.apk TikTok-Wanned-Mod.apk
+          unzip -l TikTok-Wanned-Mod.apk AndroidManifest.xml
+          sha256sum TikTok-Wanned-Mod.apk | tee TikTok-Wanned-Mod.apk.sha256
 
           rm -rf "$SIGNING_DIR" "$RUNNER_TEMP/signing-bundle.tar.gz"
 
@@ -293,9 +293,9 @@ jobs:
         with:
           name: ${{ steps.version.outputs.artifact }}
           path: |
-            tiktok-rv-original.apk
-            tiktok-rv-original.apk.sha256
-            signing-certificate.txt
+            TikTok-Wanned-Mod.apk
+            TikTok-Wanned-Mod.apk.sha256
+            TikTok-Wanned-Mod.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -347,13 +347,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sha256sum --check tiktok-rv-original.apk.sha256
+          sha256sum --check TikTok-Wanned-Mod.apk.sha256
           python3 - <<'PY' > "$RUNNER_TEMP/apk-info.md"
           import os
           from pathlib import Path
           from zipfile import ZipFile
 
-          apk = Path("tiktok-rv-original.apk")
+          apk = Path("TikTok-Wanned-Mod.apk")
           with ZipFile(apk) as archive:
               abis = sorted({p.split("/")[1] for p in archive.namelist()
                              if p.startswith("lib/") and p.endswith(".so") and p.count("/") == 2})
@@ -390,7 +390,7 @@ jobs:
           APK_INFO=$(cat "$RUNNER_TEMP/apk-info.md")
           TITLE="TikTok Wanned Mod ${TIKTOK_VERSION} (build $revision) — ARM64"
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
-          APK_SHA256=$(cut -d' ' -f1 tiktok-rv-original.apk.sha256)
+          APK_SHA256=$(cut -d' ' -f1 TikTok-Wanned-Mod.apk.sha256)
 
           cat > "$NOTES_FILE" <<EOF
           ## TikTok Wanned Mod ${TIKTOK_VERSION}
@@ -417,11 +417,11 @@ jobs:
           ### Verification
           GitHub Actions checked the patch results, package name, version, manifest and signing certificate. An Android 15 emulator installed the signed APK, launched it and checked that the process survived for 30 seconds with TikTok in the foreground at the end. Playback and sign-in are outside this test.
 
-          **APK SHA-256**
+          **APK SHA-256** (TikTok-Wanned-Mod.apk.sha256)
 
           \`${APK_SHA256}\`
 
-          **Release signing certificate SHA-256**
+          **Release signing certificate SHA-256** (details in TikTok-Wanned-Mod.txt)
 
           \`B2:6B:CE:54:24:44:C1:26:40:48:57:C1:4D:36:47:0A:F3:24:52:E9:CE:D4:0A:34:A1:0C:FF:FB:47:10:1F:0F\`
           EOF
@@ -432,9 +432,9 @@ jobs:
             TITLE="TikTok Wanned Mod $TIKTOK_VERSION (build $revision, beta ${TAG##*.}) — ARM64"
           fi
           gh release create "$TAG" "${flags[@]}" \
-            tiktok-rv-original.apk \
-            tiktok-rv-original.apk.sha256 \
-            signing-certificate.txt \
+            TikTok-Wanned-Mod.apk \
+            TikTok-Wanned-Mod.apk.sha256 \
+            TikTok-Wanned-Mod.txt \
             --target "$GITHUB_SHA" \
             --title "$TITLE" \
             --notes-file "$NOTES_FILE"

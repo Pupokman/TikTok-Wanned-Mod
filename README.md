@@ -12,9 +12,11 @@ TikTok Wanned Mod собирает один APK для Android на основе
 
 ## Скачать и установить
 
-[Скачать стабильную версию APK](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest/download/tiktok-rv-original.apk) · [Описание и контрольная сумма](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
+[Последняя стабильная версия, APK и контрольная сумма](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
 
-Установите `tiktok-rv-original.apk` поверх предыдущей сборки. Имя файла оставили прежним для совместимости со ссылками на обновления. На телефоне приложение называется **TikTok**.
+В разделе **Assets** скачайте `TikTok-Wanned-Mod.apk` и установите его поверх предыдущей сборки. В выпусках до 48.4.2 Beta 2 включительно файл называется `tiktok-rv-original.apk`. На телефоне приложение называется **TikTok**.
+
+Рядом с новым APK публикуются контрольная сумма `TikTok-Wanned-Mod.apk.sha256` и отчёт о подписи `TikTok-Wanned-Mod.txt`.
 
 **Переход со старого адреса GitHub.** В Beta 1 и старых стабильных сборках кнопка проверки обновлений может сообщать об ошибке после переименования репозитория. Скачайте Beta 2 по ссылке ниже и установите поверх старой версии. С Beta 2 приложение ищет обновления по постоянному ID проекта.
 
@@ -125,13 +127,13 @@ TikTok Wanned Mod основан на [thelok1s/tiktok-rv](https://github.com/th
 
 This is an **unofficial TikTok build** based on [thelok1s/tiktok-rv](https://github.com/thelok1s/tiktok-rv). TikTok and ByteDance do not publish or support these APKs.
 
-[Download the latest APK](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest/download/tiktok-rv-original.apk) · [Release notes and checksum](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
+[Latest stable release, APK and checksum](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/latest)
 
 Starting with 48.4.2 build 2, releases require **ARM64 Android** (`arm64-v8a`). The build prefers matching ARM64 splits and falls back to a single stock APK. Only ARM64 libraries ship in either case.
 
 After the repository rename, Beta 1 and older stable builds may fail to check for updates. Install Beta 2 manually over the previous release. Beta 2 looks up releases by repository ID.
 
-The filename `tiktok-rv-original.apk` refers to the global TikTok package. The APK is patched. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
+Under **Assets**, download `TikTok-Wanned-Mod.apk`. The checksum is `TikTok-Wanned-Mod.apk.sha256` and the signing report is `TikTok-Wanned-Mod.txt`. Releases through 48.4.2 Beta 2 use the older filename `tiktok-rv-original.apk`. Releases since `v46.8.3-fixed.1` share one signing key and should update in place. If you need to uninstall a differently signed build, save your drafts first.
 
 [Download Beta 2 for ARM64](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/download/v48.4.2-fixed.3-beta.2/tiktok-rv-original.apk) · [Release notes and SHA-256](https://github.com/Pupokman/TikTok-Wanned-Mod/releases/tag/v48.4.2-fixed.3-beta.2)
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 package=com.zhiliaoapp.musically
-apk=${1:-tiktok-rv-original.apk}
+apk=${1:-TikTok-Wanned-Mod.apk}
 abis=$(adb shell getprop ro.product.cpu.abilist)
 echo "Emulator ABIs: $abis"
 [[ "$abis" == *arm64-v8a* ]]

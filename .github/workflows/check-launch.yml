@@ -33,8 +33,19 @@ jobs:
         if: inputs.artifact == ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download --pattern 'tiktok-rv-original.apk*'
-      - run: sha256sum --check tiktok-rv-original.apk.sha256
+        run: |
+          gh release download --pattern 'TikTok-Wanned-Mod.apk*' --pattern 'tiktok-rv-original.apk*'
+      - name: Verify the APK selected for the launch test
+        env:
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          apk=TikTok-Wanned-Mod.apk
+          # Only standalone tests may use a release published before the rename.
+          if [[ -z "$ARTIFACT" && ! -f "$apk" ]]; then
+            apk=tiktok-rv-original.apk
+          fi
+          sha256sum --check "$apk.sha256"
+          echo "TEST_APK=$apk" >> "$GITHUB_ENV"
       - name: Get Beta 1 for the beta upgrade test
         if: startsWith(inputs.tag, 'v48.4.2-fixed.3-beta.')
         env:
@@ -55,4 +66,4 @@ jobs:
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             if [ -f previous.apk ]; then adb install previous.apk && adb shell pm path com.zhiliaoapp.musically; fi
-            bash scripts/check-launch.sh
+            bash scripts/check-launch.sh "$TEST_APK"
